@@ -1,0 +1,535 @@
+versao: 1
+uf: SC
+nome: Santa Catarina
+curto: Santa Catarina
+artigo: ''
+regiao_id: estado_sc
+marca: PREVISÃO SC
+marca_falada: Previsão Santa Catarina
+handle: previsaosc
+slogan: O tempo de Santa Catarina, do litoral ao Extremo Oeste.
+repo: pabloramoa-dev/previsao-sc
+fuso_utc: -3
+timezone: America/Sao_Paulo
+recorte:
+  lat_min: -29.45
+  lat_max: -25.8
+  lon_min: -54
+  lon_max: -48.2
+litoral: true
+cenario: litoral
+ticker: SC
+titulos:
+  antes_de_sair: SANTA CATARINA ANTES DE SAIR
+  amanha_no_estado: AMANHÃ EM SANTA CATARINA
+apresentadores:
+  bira:
+    cargo: TEMPO EM SANTA CATARINA
+  bia:
+    cargo: O TEMPO DE AMANHÃ · SC
+hashtags:
+  padrao: '#PrevisaoSC #SantaCatarina #PrevisaoDoTempo'
+  antes_de_sair: '#PrevisaoSC #SantaCatarina #PrevisaoDoTempo'
+  chove_onde: '#PrevisaoSC #SantaCatarina #PrevisaoDoTempo'
+  fim_de_semana: '#PrevisaoSC #SantaCatarina #PrevisaoDoTempo'
+  vai_dar_praia: '#PrevisaoSC #SantaCatarina #PrevisaoDoTempo'
+  vai_ao_jogo: '#PrevisaoSC #SantaCatarina #PrevisaoDoTempo'
+  amanha_no_estado: '#PrevisaoSC #SantaCatarina #PrevisaoDoTempo'
+legenda:
+  abrangencia: em Santa Catarina
+  unidade: cidade
+formatos_desligados:
+- vai_ao_jogo
+regioes:
+- rotulo: Grande Florianópolis
+  ids: &id001
+  - florianopolis
+  - alfredo_wagner
+  - angelina
+  - anitapolis
+  - antonio_carlos
+  - biguacu
+  - garopaba
+  - governador_celso_ramos
+  - imbituba
+  - palhoca
+  - paulo_lopes
+  - rancho_queimado
+  - santo_amaro_da_imperatriz
+  - sao_bonifacio
+  - sao_jose
+  - sao_pedro_de_alcantara
+  - aguas_mornas
+  zonas:
+  - z_grande_florianopolis
+- rotulo: Litoral Sul
+  ids: &id002
+  - tubarao
+  - ararangua
+  - armazem
+  - balneario_arroio_do_silva
+  - balneario_gaivota
+  - braco_do_norte
+  - capivari_de_baixo
+  - ermo
+  - gravatal
+  - grao_para
+  - imarui
+  - jacinto_machado
+  - jaguaruna
+  - laguna
+  - maracaja
+  - meleiro
+  - passo_de_torres
+  - pedras_grandes
+  - pescaria_brava
+  - praia_grande
+  - rio_fortuna
+  - sangao
+  - santa_rosa_de_lima
+  - santa_rosa_do_sul
+  - sombrio
+  - sao_joao_do_sul
+  - sao_ludgero
+  - sao_martinho
+  - timbe_do_sul
+  - treze_de_maio
+  - turvo
+  zonas:
+  - z_litoral_sul
+- rotulo: Sul Carbonífero
+  ids: &id003
+  - criciuma
+  - balneario_rincao
+  - cocal_do_sul
+  - forquilhinha
+  - icara
+  - lauro_muller
+  - morro_grande
+  - morro_da_fumaca
+  - nova_veneza
+  - orleans
+  - sideropolis
+  - treviso
+  - urussanga
+  zonas:
+  - z_sul_carbonifero
+- rotulo: Serra Catarinense
+  ids: &id004
+  - lages
+  - anita_garibaldi
+  - bocaina_do_sul
+  - bom_jardim_da_serra
+  - bom_retiro
+  - campo_belo_do_sul
+  - capao_alto
+  - cerro_negro
+  - correia_pinto
+  - otacilio_costa
+  - painel
+  - palmeira
+  - ponte_alta
+  - rio_rufino
+  - sao_joaquim
+  - sao_jose_do_cerrito
+  - urubici
+  - urupema
+  zonas:
+  - z_serra_catarinense
+- rotulo: Meio-Oeste
+  ids: &id005
+  - joacaba
+  - abdon_batista
+  - alto_bela_vista
+  - arabuta
+  - brunopolis
+  - campos_novos
+  - capinzal
+  - catanduvas
+  - celso_ramos
+  - concordia
+  - curitibanos
+  - erval_velho
+  - frei_rogerio
+  - herval_d_oeste
+  - ibicare
+  - ipira
+  - ipumirim
+  - irani
+  - ita
+  - jabora
+  - lacerdopolis
+  - lindoia_do_sul
+  - luzerna
+  - ouro
+  - peritiba
+  - piratuba
+  - ponte_alta_do_norte
+  - presidente_castello_branco
+  - santa_cecilia
+  - seara
+  - sao_cristovao_do_sul
+  - treze_tilias
+  - vargem
+  - vargem_bonita
+  - zortea
+  - agua_doce
+  zonas:
+  - z_meio_oeste
+- rotulo: Oeste
+  ids: &id006
+  - chapeco
+  - abelardo_luz
+  - arvoredo
+  - bom_jesus
+  - caibi
+  - campo_ere
+  - caxambu_do_sul
+  - cordilheira_alta
+  - coronel_freitas
+  - coronel_martins
+  - cunhatai
+  - entre_rios
+  - faxinal_dos_guedes
+  - formosa_do_sul
+  - galvao
+  - guatambu
+  - ipuacu
+  - irati
+  - jardinopolis
+  - jupia
+  - lajeado_grande
+  - marema
+  - modelo
+  - mondai
+  - nova_erechim
+  - nova_itaberaba
+  - novo_horizonte
+  - ouro_verde
+  - paial
+  - palmitos
+  - passos_maia
+  - pinhalzinho
+  - planalto_alegre
+  - ponte_serrada
+  - quilombo
+  - riqueza
+  - santiago_do_sul
+  - saudades
+  - serra_alta
+  - sul_brasil
+  - sao_bernardino
+  - sao_carlos
+  - sao_domingos
+  - sao_lourenco_do_oeste
+  - uniao_do_oeste
+  - vargeao
+  - xanxere
+  - xavantina
+  - xaxim
+  - aguas_frias
+  - aguas_de_chapeco
+  zonas:
+  - z_oeste
+- rotulo: Extremo Oeste
+  ids: &id007
+  - sao_miguel_do_oeste
+  - anchieta
+  - bandeirante
+  - barra_bonita
+  - belmonte
+  - bom_jesus_do_oeste
+  - cunha_pora
+  - descanso
+  - dionisio_cerqueira
+  - flor_do_sertao
+  - guaraciaba
+  - guaruja_do_sul
+  - ipora_do_oeste
+  - iraceminha
+  - itapiranga
+  - maravilha
+  - palma_sola
+  - paraiso
+  - princesa
+  - romelandia
+  - saltinho
+  - santa_helena
+  - santa_terezinha_do_progresso
+  - sao_jose_do_cedro
+  - sao_joao_do_oeste
+  - sao_miguel_da_boa_vista
+  - tigrinhos
+  - tunapolis
+  zonas:
+  - z_extremo_oeste
+- rotulo: Vale do Rio do Peixe
+  ids: &id008
+  - cacador
+  - arroio_trinta
+  - calmon
+  - fraiburgo
+  - ibiam
+  - iomere
+  - lebon_regis
+  - macieira
+  - matos_costa
+  - monte_carlo
+  - pinheiro_preto
+  - rio_das_antas
+  - salto_veloso
+  - tangara
+  - timbo_grande
+  - videira
+  zonas:
+  - z_vale_do_rio_do_peixe
+- rotulo: Litoral Norte
+  ids: &id009
+  - joinville
+  - araquari
+  - balneario_barra_do_sul
+  - corupa
+  - garuva
+  - guaramirim
+  - itapoa
+  - jaragua_do_sul
+  - massaranduba
+  - schroeder
+  - sao_francisco_do_sul
+  - sao_joao_do_itaperiu
+  zonas:
+  - z_litoral_norte
+- rotulo: Planalto Norte
+  ids: &id010
+  - mafra
+  - bela_vista_do_toldo
+  - campo_alegre
+  - canoinhas
+  - irineopolis
+  - itaiopolis
+  - major_vieira
+  - monte_castelo
+  - papanduva
+  - porto_uniao
+  - rio_negrinho
+  - sao_bento_do_sul
+  - tres_barras
+  zonas:
+  - z_planalto_norte
+- rotulo: Baixo e Médio Vale do Itajaí
+  ids: &id011
+  - blumenau
+  - apiuna
+  - ascurra
+  - balneario_camboriu
+  - balneario_picarras
+  - barra_velha
+  - benedito_novo
+  - bombinhas
+  - botuvera
+  - brusque
+  - camboriu
+  - canelinha
+  - doutor_pedrinho
+  - gaspar
+  - guabiruba
+  - ilhota
+  - indaial
+  - itajai
+  - itapema
+  - luiz_alves
+  - major_gercino
+  - navegantes
+  - nova_trento
+  - penha
+  - pomerode
+  - porto_belo
+  - rio_dos_cedros
+  - rodeio
+  - sao_joao_batista
+  - tijucas
+  - timbo
+  zonas:
+  - z_baixo_e_medio_vale_do_itajai
+- rotulo: Alto Vale do Itajaí
+  ids: &id012
+  - rio_do_sul
+  - agrolandia
+  - agronomica
+  - atalanta
+  - aurora
+  - braco_do_trombudo
+  - chapadao_do_lageado
+  - dona_emma
+  - ibirama
+  - imbuia
+  - ituporanga
+  - jose_boiteux
+  - laurentino
+  - leoberto_leal
+  - lontras
+  - mirim_doce
+  - petrolandia
+  - pouso_redondo
+  - presidente_getulio
+  - presidente_nereu
+  - rio_do_campo
+  - rio_do_oeste
+  - salete
+  - santa_terezinha
+  - taio
+  - trombudo_central
+  - vidal_ramos
+  - vitor_meireles
+  - witmarsum
+  zonas:
+  - z_alto_vale_do_itajai
+falado: {}
+preposicoes:
+  na:
+  - Grande Florianópolis
+  - Serra Catarinense
+  'no':
+  - Extremo Oeste
+  - Oeste
+  - Meio-Oeste
+  - Planalto Norte
+  - Alto Vale do Itajaí
+  - Litoral Sul
+  - Litoral Norte
+  - Sul Carbonífero
+  - Vale do Rio do Peixe
+  - Baixo e Médio Vale do Itajaí
+  nas: []
+  nos: []
+destaques_semana: []
+rotacao_territorial: true
+territorios:
+- nome: Grande Florianópolis
+  ids: *id001
+  atencao_editorial: Ressaca, chuva costeira e contraste entre ilha e continente.
+  regioes_imediatas:
+  - 420001
+- nome: Litoral Sul
+  ids: *id002
+  atencao_editorial: Ressaca, vento sul e cheias nas bacias do Tubarão e do Araranguá.
+  regioes_imediatas:
+  - 420003
+  - 420004
+- nome: Sul Carbonífero
+  ids: *id003
+  atencao_editorial: Chuva intensa nas encostas e enxurradas nas áreas urbanas.
+  regioes_imediatas:
+  - 420002
+- nome: Serra Catarinense
+  ids: *id004
+  atencao_editorial: Frio, geada, nevoeiro e risco de gelo nas serras.
+  regioes_imediatas:
+  - 420005
+- nome: Meio-Oeste
+  ids: *id005
+  atencao_editorial: Temporais, granizo, geada e variações entre os vales e as áreas
+    altas.
+  regioes_imediatas:
+  - 420006
+  - 420008
+  - 420010
+- nome: Oeste
+  ids: *id006
+  atencao_editorial: Temporais, rajadas, granizo e períodos de calor intenso.
+  regioes_imediatas:
+  - 420007
+  - 420011
+  - 420013
+- nome: Extremo Oeste
+  ids: *id007
+  atencao_editorial: Temporais vindos da fronteira e risco de enxurrada.
+  regioes_imediatas:
+  - 420009
+  - 420012
+- nome: Vale do Rio do Peixe
+  ids: *id008
+  atencao_editorial: Geada, nevoeiro e temporais com granizo.
+  regioes_imediatas:
+  - 420014
+  - 420015
+- nome: Litoral Norte
+  ids: *id009
+  atencao_editorial: Chuva orográfica, alagamentos, vento e ressaca.
+  regioes_imediatas:
+  - 420016
+- nome: Planalto Norte
+  ids: *id010
+  atencao_editorial: Geada, nevoeiro e chuva forte na bacia do Iguaçu.
+  regioes_imediatas:
+  - 420017
+  - 420018
+- nome: Baixo e Médio Vale do Itajaí
+  ids: *id011
+  atencao_editorial: Cheias do Itajaí-Açu, deslizamentos e ressaca no litoral de Itajaí.
+  regioes_imediatas:
+  - 420019
+  - 420020
+  - 420021
+- nome: Alto Vale do Itajaí
+  ids: *id012
+  atencao_editorial: Cheias, enxurradas e deslizamentos nos vales e encostas.
+  regioes_imediatas:
+  - 420022
+  - 420023
+  - 420024
+regioes_editoriais:
+- nome: Grande Florianópolis
+  territorios:
+  - Grande Florianópolis
+- nome: Litoral Sul
+  territorios:
+  - Litoral Sul
+- nome: Sul Carbonífero
+  territorios:
+  - Sul Carbonífero
+- nome: Serra Catarinense
+  territorios:
+  - Serra Catarinense
+- nome: Meio-Oeste
+  territorios:
+  - Meio-Oeste
+- nome: Oeste
+  territorios:
+  - Oeste
+- nome: Extremo Oeste
+  territorios:
+  - Extremo Oeste
+- nome: Vale do Rio do Peixe
+  territorios:
+  - Vale do Rio do Peixe
+- nome: Litoral Norte
+  territorios:
+  - Litoral Norte
+- nome: Planalto Norte
+  territorios:
+  - Planalto Norte
+- nome: Baixo e Médio Vale do Itajaí
+  territorios:
+  - Baixo e Médio Vale do Itajaí
+- nome: Alto Vale do Itajaí
+  territorios:
+  - Alto Vale do Itajaí
+quadro_por_turno:
+  manha:
+  - Grande Florianópolis
+  - Litoral Sul
+  - Serra Catarinense
+  - Extremo Oeste
+  - Litoral Norte
+  - Baixo e Médio Vale do Itajaí
+  noite:
+  - Sul Carbonífero
+  - Meio-Oeste
+  - Oeste
+  - Vale do Rio do Peixe
+  - Planalto Norte
+  - Alto Vale do Itajaí
+rodizio_persistente: true
+destaques: {}
+duracao_max_s: 60
