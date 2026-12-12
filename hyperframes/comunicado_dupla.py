@@ -555,6 +555,12 @@ def preparar(roteiro, out, ignorar_validade=False):
     agora = dt.datetime.now(FUSO)
     hoje = agora.date().isoformat()
     lider = meta['apresenta']
+    # Alertas localizados já abrem com o cartaz do aviso mais importante.
+    # Capture depois da entrada animada, antes de trocar de cena.
+    capa_s = min(cenas[1]['ini'] + 1.2, dur / 2) if len(cenas) > 1 else 1.5
+    if meta['tipo'] == 'alerta' and cenas[0]['tipo'] == 'cartaz':
+        fim_cartaz = cenas[1]['ini'] if len(cenas) > 1 else dur
+        capa_s = min(cenas[0]['ini'] + 1.5, (cenas[0]['ini'] + fim_cartaz) / 2)
     p = {
         'meta': meta, 'meta_tipo': meta['tipo'], 'dicas_praticas': [], 'direcao': [],
         'dur': dur, 'personagem': lider, 'formato': 'comunicado', 'demo': False,
@@ -562,7 +568,7 @@ def preparar(roteiro, out, ignorar_validade=False):
         'hora': f'{agora:%H:%M}', 'ceu': meta['ceu'], 'cidades': [],
         'batidas': [dict(b, ini=tempos[i][0], fim=tempos[i][1]) for i, b in enumerate(bat)],
         'cenas': cenas, 'cortes': cortes, 'transicoes': trans, 'palavras': palavras,
-        'capa_s': round(min(cenas[1]['ini'] + 1.2, dur / 2) if len(cenas) > 1 else 1.5, 2),
+        'capa_s': round(capa_s, 2),
         'boca': [[c['start'], c['value']] for c in cues[lider]],
     }
     ult = cenas[-1]

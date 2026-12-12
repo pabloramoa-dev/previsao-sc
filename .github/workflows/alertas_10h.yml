@@ -85,6 +85,10 @@ jobs:
         run: |
           python hyperframes/comunicado_dupla.py output/plantao_sc/roteiro.yaml --out output/plantao_sc/REEL.mp4
           python scripts/qa_video.py output/plantao_sc/REEL.mp4
+          # A grade não pode usar o frame inicial vazio do HyperFrames.
+          test -s output/plantao_sc/CAPA.jpg
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x output/plantao_sc/CAPA.jpg)" = "1080x1920"
+          test -s output/plantao_sc/capa_ms.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -112,15 +116,16 @@ jobs:
           IG_CONNECTED_AT: ${{ vars.IG_CONNECTED_AT }}
           IG_LIBERACAO_ANTECIPADA: ${{ vars.IG_LIBERACAO_ANTECIPADA }}
         run: python -m src.previsao.publish.janela
-      - name: Hospedar MP4
+      - name: Hospedar MP4 e capa do alerta
         id: media
         if: steps.janela.outputs.liberada == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="reel-alerta-sc-${{ github.run_id }}"
-          gh release create "$TAG" output/plantao_sc/REEL.mp4 --title "$TAG" --notes "alerta-sc"
+          gh release create "$TAG" output/plantao_sc/REEL.mp4 output/plantao_sc/CAPA.jpg --title "$TAG" --notes "alerta-sc"
           echo "url=https://github.com/${{ github.repository }}/releases/download/$TAG/REEL.mp4" >> "$GITHUB_OUTPUT"
+          echo "capa=https://github.com/${{ github.repository }}/releases/download/$TAG/CAPA.jpg" >> "$GITHUB_OUTPUT"
       - name: Publicar Reel
         id: publicar
         if: steps.janela.outputs.liberada == 'true'
@@ -131,7 +136,10 @@ jobs:
           EXPECTED_IG_USERNAME: ${{ vars.EXPECTED_IG_USERNAME }}
           IG_CONNECTED_AT: ${{ vars.IG_CONNECTED_AT }}
           IG_LIBERACAO_ANTECIPADA: ${{ vars.IG_LIBERACAO_ANTECIPADA }}
+          PREVISAO_CAPA_URL: ${{ steps.media.outputs.capa }}
         run: |
+          test -n "$PREVISAO_CAPA_URL"
+          export PREVISAO_CAPA_MS=$(cat output/plantao_sc/capa_ms.txt)
           python -m src.previsao.publish.cli --video-url "${{ steps.media.outputs.url }}" \
             --caption-file output/plantao_sc/LEGENDA.txt --publish | tee output/plantao_sc/publicacao.log
       - name: Story do mesmo vídeo
