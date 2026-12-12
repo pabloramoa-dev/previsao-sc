@@ -142,8 +142,12 @@ jobs:
           export PREVISAO_CAPA_MS=$(cat output/plantao_sc/capa_ms.txt)
           python -m src.previsao.publish.cli --video-url "${{ steps.media.outputs.url }}" \
             --caption-file output/plantao_sc/LEGENDA.txt --publish | tee output/plantao_sc/publicacao.log
+          # Uma execução que só encontrou Reel duplicado não deve criar outro Story.
+          if grep -Eq '^media_confirmada= +[0-9]+ +REELS( |$)' output/plantao_sc/publicacao.log; then
+            echo 'reel_confirmado=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Story do mesmo vídeo
-        if: ${{ success() && steps.janela.outputs.liberada == 'true' }}
+        if: ${{ success() && steps.janela.outputs.liberada == 'true' && steps.publicar.outputs.reel_confirmado == 'true' }}
         continue-on-error: true
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -167,6 +171,9 @@ jobs:
           PY
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/alertas_publicados.json data/stories_publicados.json data/trava_meta.json 2>/dev/null || true
+          git add -- data/alertas_publicados.json
+          for arquivo in data/stories_publicados.json data/trava_meta.json; do
+            if test -f "$arquivo"; then git add -- "$arquivo"; fi
+          done
           git diff --cached --quiet || git commit -m "alerta-sc: registro ${{ github.run_id }}"
           git pull --rebase --autostash origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
