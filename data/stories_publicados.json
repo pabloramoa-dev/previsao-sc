@@ -1,10 +1,15 @@
 {
+ "alerta-sc-8d2a0cf975332760": {
+  "em": "2026-12-13T05:05:11+00:00",
+  "media_id": "17955083388357480",
+  "status": "published"
+ },
  "alerta-sc-8fbc1411a83e94fd": {
-  "status": "published",
-  "media_id": "18650858566019663",
-  "em": "2026-12-12T06:24:52+00:00",
   "duplicate_media_ids": [
    "17933757567425180"
-  ]
+  ],
+  "em": "2026-12-12T06:24:52+00:00",
+  "media_id": "18650858566019663",
+  "status": "published"
  }
 }
