@@ -138,6 +138,7 @@ jobs:
           IG_LIBERACAO_ANTECIPADA: ${{ vars.IG_LIBERACAO_ANTECIPADA }}
           PREVISAO_CAPA_URL: ${{ steps.media.outputs.capa }}
         run: |
+          set -euo pipefail
           test -n "$PREVISAO_CAPA_URL"
           export PREVISAO_CAPA_MS=$(cat output/plantao_sc/capa_ms.txt)
           python -m src.previsao.publish.cli --video-url "${{ steps.media.outputs.url }}" \
