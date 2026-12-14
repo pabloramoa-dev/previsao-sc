@@ -1,1 +1,42 @@
-{"versao": 1, "municipios": {}}
+{
+ "atualizado_em": "2026-12-14T06:00:50-03:00",
+ "municipios": {
+  "araquari": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-14",
+   "vezes": 1
+  },
+  "correia_pinto": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-14",
+   "vezes": 1
+  },
+  "doutor_pedrinho": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-14",
+   "vezes": 1
+  },
+  "paraiso": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-14",
+   "vezes": 1
+  },
+  "sao_bonifacio": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-14",
+   "vezes": 1
+  },
+  "sao_joao_do_sul": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-14",
+   "vezes": 1
+  }
+ },
+ "versao": 1
+}
