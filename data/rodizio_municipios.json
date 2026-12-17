@@ -1,10 +1,16 @@
 {
- "atualizado_em": "2026-12-16T06:01:56-03:00",
+ "atualizado_em": "2026-12-17T06:01:42-03:00",
  "municipios": {
   "aguas_mornas": {
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-16",
+   "vezes": 1
+  },
+  "angelina": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-17",
    "vezes": 1
   },
   "araquari": {
@@ -17,6 +23,24 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-15",
+   "vezes": 1
+  },
+  "camboriu": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-17",
+   "vezes": 1
+  },
+  "capao_alto": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-17",
+   "vezes": 1
+  },
+  "capivari_de_baixo": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-17",
    "vezes": 1
   },
   "cerro_negro": {
@@ -35,6 +59,18 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-14",
+   "vezes": 1
+  },
+  "joinville": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-17",
+   "vezes": 1
+  },
+  "maravilha": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-17",
    "vezes": 1
   },
   "massaranduba": {
