@@ -10,6 +10,9 @@ on:
   schedule:
     # 13h35 BRT: o alerta em 3D leva ~15-18 min; a publicação espera dar 14h.
     - cron: '35 16 * * *'
+    # Reserva: o GitHub às vezes não dispara um agendamento. Se o das 13h35
+    # já publicou, esta execução para na trava de duplicidade.
+    - cron: '50 16 * * *'
   workflow_dispatch:
     inputs:
       simular:
