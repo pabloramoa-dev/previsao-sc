@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-18T06:00:53-03:00",
+ "atualizado_em": "2026-12-19T06:01:11-03:00",
  "municipios": {
   "aguas_mornas": {
    "origem": "reel",
@@ -19,6 +19,12 @@
    "ultima": "2026-12-18",
    "vezes": 1
   },
+  "antonio_carlos": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-19",
+   "vezes": 1
+  },
   "araquari": {
    "origem": "reel",
    "turno": "manha",
@@ -29,6 +35,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-18",
+   "vezes": 1
+  },
+  "balneario_camboriu": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-19",
    "vezes": 1
   },
   "bom_retiro": {
@@ -121,6 +133,18 @@
    "ultima": "2026-12-14",
    "vezes": 1
   },
+  "pescaria_brava": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-19",
+   "vezes": 1
+  },
+  "ponte_alta": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-19",
+   "vezes": 1
+  },
   "rio_dos_cedros": {
    "origem": "reel",
    "turno": "manha",
@@ -169,6 +193,12 @@
    "ultima": "2026-12-18",
    "vezes": 1
   },
+  "schroeder": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-19",
+   "vezes": 1
+  },
   "tijucas": {
    "origem": "reel",
    "turno": "manha",
@@ -179,6 +209,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-16",
+   "vezes": 1
+  },
+  "tunapolis": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-19",
    "vezes": 1
   }
  },
