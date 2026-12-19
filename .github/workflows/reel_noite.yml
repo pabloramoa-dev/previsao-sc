@@ -164,6 +164,17 @@ jobs:
       # PREVISAO_ESTILO=classico em Settings > Variables.
       PREVISAO_ESTILO: ${{ vars.PREVISAO_ESTILO || 'vox' }}
       PREVISAO_MOTOR: ${{ vars.PREVISAO_MOTOR || 'hyperframes' }}
+      # TESTE 3D (meteorologia-3d-engine): o Reel das 18h tenta sair em 3D,
+      # com a cidade de Florianópolis acompanhando a previsão hora a hora.
+      # Se o 3D falhar ou não ficar pronto a tempo, sai o vídeo normal.
+      # Desligar sem editar arquivo: variable REEL_3D_NOITE=nao.
+      REEL_3D_NOITE: ${{ vars.REEL_3D_NOITE || 'sim' }}
+      REEL_3D_ATE: "2026-12-26"   # último dia do teste de 7 dias
+      EDU3D_LOCAL: florianopolis
+      EDU3D_CENARIO: floripa
+      EDU3D_HANDLE: previsaosc
+      EDU3D_TITULO: "AMANHÃ EM SC"
+      TZ_CANAL: America/Sao_Paulo
     steps:
       # Sempre a ponta da main, e NÃO o commit do disparo: um agendamento
       # atrasado que ficou esperando na fila de concorrência carregaria a fila
@@ -188,6 +199,25 @@ jobs:
 
       - name: Preparar HyperFrames
         uses: ./.github/actions/setup-hyperframes
+
+      - name: Teste 3D ativo hoje?
+        id: teste3d
+        run: |
+          HOJE=$(TZ="$TZ_CANAL" date +%F)
+          if [ "$REEL_3D_NOITE" = "sim" ] && [[ ! "$HOJE" > "$REEL_3D_ATE" ]]; then echo "ativo=sim" >> "$GITHUB_OUTPUT"; else echo "ativo=nao" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.teste3d.outputs.ativo == 'sim'
+        with: {node-version: "22"}
+      - uses: actions/cache@v4
+        if: steps.teste3d.outputs.ativo == 'sim'
+        with: {path: ~/.cache/previsao_kokoro, key: kokoro-v1.0}
+      - name: Dependências do 3D
+        if: steps.teste3d.outputs.ativo == 'sim'
+        continue-on-error: true
+        run: |
+          pip install -r requirements/edu3d.txt
+          python -m playwright install --with-deps chromium
+          cd meteorologia-3d-engine && npm ci --no-audit --no-fund
       - name: Isolamento e testes
         run: |
           python scripts/isolation_guard.py
@@ -243,6 +273,15 @@ jobs:
       - name: QA
         if: steps.pauta.outputs.seguir == 'sim'
         run: python scripts/qa_video.py output/REEL.mp4
+
+      # Só troca o vídeo se o 3D ficar pronto e aprovado antes do horário.
+      - name: Versão 3D do Reel (teste)
+        if: steps.pauta.outputs.seguir == 'sim' && steps.teste3d.outputs.ativo == 'sim'
+        continue-on-error: true
+        run: |
+          bash meteorologia-3d-engine/tools/reel_noite_3d.sh \
+            "${{ steps.pauta.outputs.formato }}" "${{ steps.pauta.outputs.personagem }}" "$ALVO"
+          echo "### Versão do Reel: $(cat output/versao_reel.txt 2>/dev/null || echo 'normal')" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Mostrar pauta, roteiro e legenda no resumo
         if: steps.pauta.outputs.seguir == 'sim'
