@@ -33,6 +33,12 @@ jobs:
       TZ: America/Sao_Paulo
       PYTHONUNBUFFERED: '1'
       PREVISAO_SIMULACAO: ${{ inputs.simular && '1' || '' }}
+      # Alerta em 3D (meteorologia-3d-engine): tenta a versão 3D depois do
+      # vídeo normal; se falhar ou passar de 30 min, sai o vídeo normal.
+      # Desligar sem editar arquivo: variable ALERTA_3D=nao.
+      ALERTA_3D: ${{ vars.ALERTA_3D || 'sim' }}
+      EDU3D_CENARIO: floripa
+      ALERTA_3D_LIMITE_S: "1800"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,6 +93,20 @@ jobs:
           test -s output/plantao_sc/CAPA.jpg
           test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x output/plantao_sc/CAPA.jpg)" = "1080x1920"
           test -s output/plantao_sc/capa_ms.txt
+      - uses: actions/setup-node@v4
+        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
+        with: {node-version: "22"}
+      - uses: actions/cache@v4
+        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
+        with: {path: ~/.cache/previsao_kokoro, key: kokoro-v1.0}
+      - name: Versão 3D do alerta
+        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
+        continue-on-error: true
+        run: |
+          pip install -q -r requirements/edu3d.txt && python -m playwright install --with-deps chromium \
+            && (cd meteorologia-3d-engine && npm ci --no-audit --no-fund) || { echo "dependências do 3D falharam: fica o vídeo normal"; exit 0; }
+          bash meteorologia-3d-engine/tools/alerta_3d.sh output/plantao_sc/roteiro.yaml output/plantao_sc output/plantao_sc/consulta.json
+          echo "### Versão do alerta: $(cat output/plantao_sc/versao_reel.txt 2>/dev/null || echo 'normal')" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
