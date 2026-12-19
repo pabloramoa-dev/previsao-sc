@@ -8,7 +8,8 @@ name: Resumo diário de alertas — 14h BRT
 # Os antigos alertas das 11h e 14h NÃO existem neste canal.
 on:
   schedule:
-    - cron: '0 17 * * *' # 14h BRT
+    # 13h35 BRT: o alerta em 3D leva ~15-18 min; a publicação espera dar 14h.
+    - cron: '35 16 * * *'
   workflow_dispatch:
     inputs:
       simular:
@@ -33,12 +34,12 @@ jobs:
       TZ: America/Sao_Paulo
       PYTHONUNBUFFERED: '1'
       PREVISAO_SIMULACAO: ${{ inputs.simular && '1' || '' }}
-      # Alerta em 3D (meteorologia-3d-engine): tenta a versão 3D depois do
-      # vídeo normal; se falhar ou passar de 30 min, sai o vídeo normal.
-      # Desligar sem editar arquivo: variable ALERTA_3D=nao.
+      # Alerta em 3D (meteorologia-3d-engine) é o PRINCIPAL: Bia e Bira em 3D.
+      # Se o 3D falhar ou passar de 25 min, o vídeo normal (HyperFrames) é
+      # feito na hora e publicado no lugar. Voltar ao normal: variable ALERTA_3D=nao.
       ALERTA_3D: ${{ vars.ALERTA_3D || 'sim' }}
       EDU3D_CENARIO: floripa
-      ALERTA_3D_LIMITE_S: "1800"
+      ALERTA_3D_LIMITE_S: "1500"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -82,8 +83,24 @@ jobs:
       - name: Preparar HyperFrames
         if: steps.consulta.outputs.publicar == 'true'
         uses: ./.github/actions/setup-hyperframes
-      - name: Gerar vídeo com Bia e Bira
-        if: steps.consulta.outputs.publicar == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
+        with: {node-version: "22"}
+      - uses: actions/cache@v4
+        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
+        with: {path: ~/.cache/previsao_kokoro, key: kokoro-v1.0}
+      - name: Alerta em 3D (principal)
+        id: alerta3d
+        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
+        continue-on-error: true
+        run: |
+          pip install -q -r requirements/edu3d.txt && python -m playwright install --with-deps chromium \
+            && (cd meteorologia-3d-engine && npm ci --no-audit --no-fund) || { echo "dependências do 3D falharam: fica o vídeo normal"; exit 0; }
+          bash meteorologia-3d-engine/tools/alerta_3d.sh output/plantao_sc/roteiro.yaml output/plantao_sc output/plantao_sc/consulta.json
+          if [ -f output/plantao_sc/versao_reel.txt ]; then echo "usado=3d" >> "$GITHUB_OUTPUT"; fi
+          echo "### Versão do alerta: $(cat output/plantao_sc/versao_reel.txt 2>/dev/null || echo 'normal (reserva)')" >> "$GITHUB_STEP_SUMMARY"
+      - name: Gerar vídeo com Bia e Bira (reserva, só se o 3D não saiu)
+        if: steps.consulta.outputs.publicar == 'true' && steps.alerta3d.outputs.usado != '3d'
         env:
           QA_DUR_MAX: "120"
         run: |
@@ -93,20 +110,6 @@ jobs:
           test -s output/plantao_sc/CAPA.jpg
           test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x output/plantao_sc/CAPA.jpg)" = "1080x1920"
           test -s output/plantao_sc/capa_ms.txt
-      - uses: actions/setup-node@v4
-        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
-        with: {node-version: "22"}
-      - uses: actions/cache@v4
-        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
-        with: {path: ~/.cache/previsao_kokoro, key: kokoro-v1.0}
-      - name: Versão 3D do alerta
-        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
-        continue-on-error: true
-        run: |
-          pip install -q -r requirements/edu3d.txt && python -m playwright install --with-deps chromium \
-            && (cd meteorologia-3d-engine && npm ci --no-audit --no-fund) || { echo "dependências do 3D falharam: fica o vídeo normal"; exit 0; }
-          bash meteorologia-3d-engine/tools/alerta_3d.sh output/plantao_sc/roteiro.yaml output/plantao_sc output/plantao_sc/consulta.json
-          echo "### Versão do alerta: $(cat output/plantao_sc/versao_reel.txt 2>/dev/null || echo 'normal')" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -134,6 +137,11 @@ jobs:
           IG_CONNECTED_AT: ${{ vars.IG_CONNECTED_AT }}
           IG_LIBERACAO_ANTECIPADA: ${{ vars.IG_LIBERACAO_ANTECIPADA }}
         run: python -m src.previsao.publish.janela
+      - name: Aguardar 14h para publicar
+        if: steps.janela.outputs.liberada == 'true' && github.event_name == 'schedule'
+        run: |
+          alvo=$(date -d 'today 14:00' +%s); agora=$(date +%s)
+          if [ "$agora" -lt "$alvo" ]; then echo "aguardando $((alvo-agora))s até 14h"; sleep $((alvo-agora)); fi
       - name: Hospedar MP4 e capa do alerta
         id: media
         if: steps.janela.outputs.liberada == 'true'
