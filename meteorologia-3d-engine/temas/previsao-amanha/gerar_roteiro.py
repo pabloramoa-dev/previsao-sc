@@ -57,7 +57,7 @@ def main():
         "camera_capa": {"p": [-3.5, 1.35, 12.6], "a": [-5.0, 1.75, 8.8], "fov": 46},
         **({"camera_abertura": {"de": {"p": [-13, 22, 26], "a": [8, 5, -36], "fov": 46},
                                 "ate": {"p": [-12, 18, 20], "a": [8, 5, -36], "fov": 46}}} if a.cenario == "floripa" else {}),
-        "pausa_falas": .3, "pausa_cenas": .3,
+        "pausa_falas": .45, "pausa_cenas": .65,
         "previsao": {"data": amanha["date"], "dia": DIAS[d.weekday()], "local": loc.get("name"), "horas": horas,
                      "fonte": "Open-Meteo (ICON/ECMWF/GFS) · snapshot " + snap.get("generated_at", "")[:16]},
         "cenas": [{"id": f"b{i}", "falas": [{"texto": b["fala"], "legenda": b.get("legenda", b["fala"]),

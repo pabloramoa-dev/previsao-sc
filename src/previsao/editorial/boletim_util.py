@@ -4,7 +4,7 @@ O que a pessoa precisa para decidir o dia, nesta ordem:
   1. grande volume de chuva (>= 50 mm)    -> abre o Reel (regra da rede)
   2. ONDE e A QUE HORAS chove              -> horário, nunca só "%"
   3. quanto calor faz de verdade           -> sensação térmica e UV, quando o dado existe
-  4. o quadro das regiões                  -> a voz só diz a faixa
+  4. o quadro das cidades                  -> comenta cada máxima e os destaques
   5. uma dica prática                      -> água, protetor, guarda-chuva
   6. CTA curto                             -> a central de atendimento responde
 
@@ -223,6 +223,32 @@ def enriquecer(cidades, locs, data, agora):
         if _n(u):
             c['umidade_min'] = u
     return cidades
+
+
+def fala_quadro(cidades):
+    """Comenta as mesmas cidades e valores exibidos, na ordem do quadro."""
+    validas = [c for c in cidades if c.get('nome') and _n(c.get('max'))]
+    if not validas:
+        return 'Confira a previsão das cidades no quadro.'
+    frases = []
+    for i, c in enumerate(validas):
+        onde = _em(c['nome'])
+        inicio = onde[0].upper() + onde[1:] if i == 0 else ('Já ' + onde if i % 2 else onde[0].upper() + onde[1:])
+        frases.append(f"{inicio}, a máxima prevista é de {round(c['max'])} graus.")
+    quente = max(validas, key=lambda c: c['max'])
+    fresca = min(validas, key=lambda c: c['max'])
+    diferenca = round(quente['max']) - round(fresca['max'])
+    if diferenca >= 3:
+        frases.append(f"Entre as cidades do quadro, {quente['nome']} tem a maior máxima, "
+                      f"{diferenca} graus acima de {fresca['nome']}.")
+    elif quente['max'] >= 32:
+        frases.append(f"O calor merece atenção {_em(quente['nome'])}. Beba água ao longo do dia.")
+    chuva = [c for c in validas if _n(c.get('chuva_mm')) and c['chuva_mm'] >= 2]
+    if chuva:
+        maior = max(chuva, key=lambda c: c['chuva_mm'])
+        frases.append(f"{_em(maior['nome'])[0].upper() + _em(maior['nome'])[1:]}, a previsão indica cerca de "
+                      f"{round(maior['chuva_mm'])} milímetros de chuva no dia. Vale levar o guarda-chuva.")
+    return ' '.join(frases)
 
 
 # ------------------------------------------------- amanhã x hoje (18h) ---
@@ -473,13 +499,10 @@ def batidas_util(snapshot, amanha, cidades):
     if forte:
         b.append(batida(forte[0], 'alerta', titulo='VENTO FORTE', detalhe=forte[1]))
 
-    # 5) quadro: a voz só diz a faixa
-    base = [c for c in cidades if c.get('regiao') != 'Região dos Lagos'] or cidades
-    if not base:
+    # 5) A narração acompanha as cidades do quadro e prolonga sua exibição.
+    if not cidades:
         raise ValueError('quadro vazio')
-    lo, hi = round(min(c['max'] for c in base)), round(max(c['max'] for c in base))
-    fala = (f'Máxima de {hi} graus em toda a região.' if lo == hi else
-            f'Máximas de {lo} a {hi} graus. Confira sua região no quadro.')
+    fala = fala_quadro(cidades)
     b.append(batida(fala, 'resumo', cidades=cidades,
                     titulo=('AMANHÃ' if amanha else 'HOJE') + ' NA REGIÃO'))
 
