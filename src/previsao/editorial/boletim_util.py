@@ -3,16 +3,15 @@
 O que a pessoa precisa para decidir o dia, nesta ordem:
   1. grande volume de chuva (>= 50 mm)    -> abre o Reel (regra da rede)
   2. ONDE e A QUE HORAS chove              -> horário, nunca só "%"
-  3. quanto calor faz de verdade           -> sensação térmica e UV, quando o dado existe
+  3. quanto calor faz de verdade           -> sensação térmica, quando o dado existe
   4. o quadro das cidades                  -> comenta cada máxima e os destaques
-  5. uma dica prática                      -> água, protetor, guarda-chuva
   6. CTA curto                             -> a central de atendimento responde
 
 Regras:
   - com vários modelos (ICON/ECMWF/GFS/MET), cada número é a MEDIANA deles;
     quando discordam muito da chuva, a fala admite que pode mudar;
   - só MET Norway (canais estaduais): a chuva sai do volume HORA A HORA
-    (sem "chance %"); sensação e UV só entram se o dado existir;
+    (sem "chance %"); sensação só entra se o dado existir;
   - vento só com rajada >= 45 km/h (ou vento médio >= 40 km/h sem rajada);
   - sem gancho duplo de temperatura e sem destaque fixo da semana;
   - a legenda do post usa os MESMOS fatos do vídeo.
@@ -242,12 +241,12 @@ def fala_quadro(cidades):
         frases.append(f"Entre as cidades do quadro, {quente['nome']} tem a maior máxima, "
                       f"{diferenca} graus acima de {fresca['nome']}.")
     elif quente['max'] >= 32:
-        frases.append(f"O calor merece atenção {_em(quente['nome'])}. Beba água ao longo do dia.")
+        frases.append(f"O calor merece atenção {_em(quente['nome'])}.")
     chuva = [c for c in validas if _n(c.get('chuva_mm')) and c['chuva_mm'] >= 2]
     if chuva:
         maior = max(chuva, key=lambda c: c['chuva_mm'])
         frases.append(f"{_em(maior['nome'])[0].upper() + _em(maior['nome'])[1:]}, a previsão indica cerca de "
-                      f"{round(maior['chuva_mm'])} milímetros de chuva no dia. Vale levar o guarda-chuva.")
+                      f"{round(maior['chuva_mm'])} milímetros de chuva no dia.")
     return ' '.join(frases)
 
 
@@ -358,8 +357,6 @@ def batidas_util(snapshot, amanha, cidades):
     t_max = round(max(maxs))
     calor_sens = s_max is not None and s_max >= 32 and s_max - t_max >= 3
     calor_forte = not calor_sens and t_max >= 35
-    uvs = [l['uv_index_max'] for l in locs if _n(l.get('uv_index_max'))]
-    uv = max(uvs) if uvs else None
 
     b = []
     # 1) abertura
@@ -459,11 +456,6 @@ def batidas_util(snapshot, amanha, cidades):
         onde = ('em quase toda a região' if len(quentes) >= 4 else
                 _lista_em(quentes) if quentes else _onde_geral())
         fala = f'Sensação de até {s_max} graus {onde}.'
-        if uv is not None and uv >= 8:
-            nivel_uv = 'muito alto' if uv < 11 else 'extremo'
-            # UV da MET é o de céu limpo: em dia de chuva, vale para os intervalos de sol
-            fala += (f' Nos intervalos de sol, o índice ultravioleta fica {nivel_uv}.' if grupos
-                     else f' Índice ultravioleta {nivel_uv}.')
         b.append(batida(fala, 'gancho', numero=f'{s_max}°', tema='calor',
                         sub='SENSAÇÃO TÉRMICA · ' + quando.upper(), destaque_local=True))
     elif calor_forte:
@@ -505,22 +497,6 @@ def batidas_util(snapshot, amanha, cidades):
     fala = fala_quadro(cidades)
     b.append(batida(fala, 'resumo', cidades=cidades,
                     titulo=('AMANHÃ' if amanha else 'HOJE') + ' NA REGIÃO'))
-
-    # 6) uma dica prática
-    dicas = []
-    if calor_sens or calor_forte or t_max >= 32:
-        dicas.append('beba água')
-    if uv is not None and uv >= 8:
-        dicas.append('use protetor')
-    if grupos:
-        j = grupos[0]['janela']
-        dicas.append('leve guarda-chuva se for sair ' + PER_FALA[j[1]] if j and j[0] == 'periodo'
-                     else 'leve guarda-chuva se for sair ' + _periodo(_h(j[0])) if j and j[1]
-                     else 'leve guarda-chuva')
-    if not grupos and t_max < 22:
-        dicas.append('leve um casaco')
-    if dicas:
-        b.append(batida(_lista(dicas)[0].upper() + _lista(dicas)[1:] + '.'))
 
     # 7) CTA curto
     alvo = 'bairro' if _estado is None else 'cidade'
