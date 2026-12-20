@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-19T06:01:11-03:00",
+ "atualizado_em": "2026-12-20T06:01:24-03:00",
  "municipios": {
   "aguas_mornas": {
    "origem": "reel",
@@ -43,6 +43,18 @@
    "ultima": "2026-12-19",
    "vezes": 1
   },
+  "biguacu": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-20",
+   "vezes": 1
+  },
+  "bocaina_do_sul": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-20",
+   "vezes": 1
+  },
   "bom_retiro": {
    "origem": "reel",
    "turno": "manha",
@@ -79,6 +91,12 @@
    "ultima": "2026-12-14",
    "vezes": 1
   },
+  "corupa": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-20",
+   "vezes": 1
+  },
   "dionisio_cerqueira": {
    "origem": "reel",
    "turno": "manha",
@@ -95,6 +113,18 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-18",
+   "vezes": 1
+  },
+  "guaraciaba": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-20",
+   "vezes": 1
+  },
+  "itajai": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-20",
    "vezes": 1
   },
   "joinville": {
@@ -185,6 +215,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-14",
+   "vezes": 1
+  },
+  "sao_ludgero": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-20",
    "vezes": 1
   },
   "sao_pedro_de_alcantara": {
