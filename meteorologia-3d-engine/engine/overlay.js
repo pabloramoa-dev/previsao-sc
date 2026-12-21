@@ -375,7 +375,7 @@ export function kicker(ctx, texto) {
 }
 
 // ============================================================ alertas
-export const COR_GRAU = { amarelo: '#F2C230', laranja: '#F07D1A', vermelho: '#D92B2B' };
+export const COR_GRAU = { amarelo: '#F2C230', laranja: '#F07D1A', vermelho: '#D92B2B', preventivo: '#A7D8EE' };
 
 export function bordaAlerta(ctx, cor, t, forca = 1) {
   if (forca <= .01) return;
@@ -407,7 +407,7 @@ export function bannerAlerta(ctx, m, t0, t1, t, y = 300) {
   pilula(ctx, x, y, w, 120, 30); ctx.fillStyle = cor; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
   triangulo(ctx, x + 80, y + 62, 84, '#ffffff');
   ctx.fillStyle = INK; ctx.font = '900 70px Poppins'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(m.tipo === 'alerta' ? `ALERTA ${String(m.grau || '').toUpperCase()}` : (m.selo || 'AVISO'), x + 150, y + 64);
+  ctx.fillText(m.selo_risco || (m.tipo === 'alerta' ? `ALERTA ${String(m.grau || '').toUpperCase()}` : (m.selo || 'AVISO')), x + 150, y + 64, w - 180);
   // título
   ctx.font = '900 66px Poppins';
   let fs = 66; while (ctx.measureText(m.titulo).width > w - 40 && fs > 40) { fs -= 2; ctx.font = `900 ${fs}px Poppins`; }
