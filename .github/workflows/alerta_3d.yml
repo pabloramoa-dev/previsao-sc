@@ -67,4 +67,4 @@ jobs:
             output/edu3d/LEGENDA.txt
             output/edu3d/FOLHA_CONTATO.jpg
             output/edu3d/RELATORIO.json
-          retention-days: 14
+          retention-days: 3
