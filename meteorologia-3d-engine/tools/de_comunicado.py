@@ -81,6 +81,10 @@ def main():
     todo = " ".join([meta["titulo"], meta["fonte"], " ".join(meta["ticker"])] + [b["fala"] for b in bat]
                     + [str(v) for b in bat for v in b["dados"].values()])
     grau = next((g for g in [grau_de(b["dados"].get("gravidade")) for b in bat] if g), None) or grau_de(todo) or "laranja"
+    # Cemaden usa níveis geo-hidrológicos próprios, não cores do INMET.
+    cemaden = meta["titulo"].upper().startswith("CEMADEN:") and meta["fonte"].lower().startswith("cemaden")
+    if cemaden:
+        grau = "preventivo"
     rot = {
         "tema": "alerta", "tipo": meta["tipo"], "personagens": [meta["apresenta"], meta["outro"]],
         "cenario": a.cenario, "handle": estado.arroba().lstrip("@"), "uf": estado.carregar().get("uf", ""),
@@ -89,7 +93,8 @@ def main():
         "cidades": cidades[:40], "simulacao": bool(bruto.get("simulacao")) or "simula" in todo.lower(),
         "validade": str(bruto.get("validade") or ""),
         "titulo_capa": linhas_capa(meta["titulo"]),
-        "selo_capa": f"ALERTA {grau.upper()}" if meta["tipo"] == "alerta" else meta["selo"],
+        "selo_risco": "RISCO PREVENTIVO" if cemaden else "",
+        "selo_capa": "RISCO PREVENTIVO" if cemaden else (f"ALERTA {grau.upper()}" if meta["tipo"] == "alerta" else meta["selo"]),
         "camera_capa": {"p": [-4.97, 1.55, 14.2], "a": [-4.97, 1.95, 8.85], "fov": 46},
         "pausa_falas": .3, "pausa_cenas": .3,
         "cenas": [{"id": f"f{i}", "falas": [{"texto": b["fala"], "legenda": b["legenda"], "quem": falante[i],
