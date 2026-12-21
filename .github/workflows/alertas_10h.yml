@@ -1,11 +1,11 @@
 name: Resumo diário de alertas — 14h BRT
 
-# Monitoramento diário às 10h (America/Sao_Paulo): avisos OFICIAIS vigentes do
+# Monitoramento diário para o resumo das 14h (America/Sao_Paulo): avisos OFICIAIS vigentes do
 # INMET e da Defesa Civil (IDAP/CAP, que traz os avisos estaduais da Defesa
 # Civil de SC). Só o nível mais grave vai ao vídeo, com até dez
 # municípios, validade em linguagem natural, fonte e 199/193. Sinais de
 # modelo ficam só no relatório. Sem aviso: nada é publicado.
-# Os antigos alertas das 11h e 14h NÃO existem neste canal.
+# Um único aviso consolidado por dia, exclusivamente com vídeo 3D.
 on:
   schedule:
     # 13h35 BRT: o alerta em 3D leva ~15-18 min; a publicação espera dar 14h.
@@ -37,10 +37,8 @@ jobs:
       TZ: America/Sao_Paulo
       PYTHONUNBUFFERED: '1'
       PREVISAO_SIMULACAO: ${{ inputs.simular && '1' || '' }}
-      # Alerta em 3D (meteorologia-3d-engine) é o PRINCIPAL: Bia e Bira em 3D.
-      # Se o 3D falhar ou passar de 25 min, o vídeo normal (HyperFrames) é
-      # feito na hora e publicado no lugar. Voltar ao normal: variable ALERTA_3D=nao.
-      ALERTA_3D: ${{ vars.ALERTA_3D || 'sim' }}
+      # O modelo 3D aprovado é obrigatório para publicação.
+      ALERTA_3D: 'sim'
       EDU3D_CENARIO: floripa
       ALERTA_3D_LIMITE_S: "1500"
     steps:
@@ -67,7 +65,7 @@ jobs:
           test -s output/plantao_sc/consulta.json && python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           d = json.load(open('output/plantao_sc/consulta.json'))
-          print('### Alertas SC — 10h'); print('Decisão:', d['decisao'])
+          print('### Alertas SC — 14h'); print('Decisão:', d['decisao'])
           print('Avisos oficiais:', len(d.get('avisos_oficiais') or []))
           for n, v in (d.get('fontes') or {}).items(): print('-', n, v.get('status'))
           print('Sinais de modelo (não publicados):', len(d.get('sinais_modelos') or []))
@@ -81,8 +79,8 @@ jobs:
         if: steps.consulta.outputs.publicar == 'true'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q ffmpeg espeak-ng
-          pip install -r requirements/test.txt -r requirements/comunicado.txt
+          sudo apt-get install -y -q ffmpeg espeak-ng libpango1.0-dev libcairo2-dev pkg-config
+          pip install -r requirements/test.txt -r requirements/comunicado.txt -r requirements/characters.txt
       - name: Preparar HyperFrames
         if: steps.consulta.outputs.publicar == 'true'
         uses: ./.github/actions/setup-hyperframes
@@ -92,27 +90,25 @@ jobs:
       - uses: actions/cache@v4
         if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
         with: {path: ~/.cache/previsao_kokoro, key: kokoro-v1.0}
-      - name: Alerta em 3D (principal)
+      - name: Render obrigatório do alerta em 3D
         id: alerta3d
-        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
-        continue-on-error: true
-        run: |
-          pip install -q -r requirements/edu3d.txt && python -m playwright install --with-deps chromium \
-            && (cd meteorologia-3d-engine && npm ci --no-audit --no-fund) || { echo "dependências do 3D falharam: fica o vídeo normal"; exit 0; }
-          bash meteorologia-3d-engine/tools/alerta_3d.sh output/plantao_sc/roteiro.yaml output/plantao_sc output/plantao_sc/consulta.json
-          if [ -f output/plantao_sc/versao_reel.txt ]; then echo "usado=3d" >> "$GITHUB_OUTPUT"; fi
-          echo "### Versão do alerta: $(cat output/plantao_sc/versao_reel.txt 2>/dev/null || echo 'normal (reserva)')" >> "$GITHUB_STEP_SUMMARY"
-      - name: Gerar vídeo com Bia e Bira (reserva, só se o 3D não saiu)
-        if: steps.consulta.outputs.publicar == 'true' && steps.alerta3d.outputs.usado != '3d'
+        if: steps.consulta.outputs.publicar == 'true'
         env:
           QA_DUR_MAX: "120"
         run: |
-          python hyperframes/comunicado_dupla.py output/plantao_sc/roteiro.yaml --out output/plantao_sc/REEL.mp4
+          set -euo pipefail
+          pip install -q -r requirements/edu3d.txt
+          python -m playwright install --with-deps chromium
+          (cd meteorologia-3d-engine && npm ci --no-audit --no-fund)
+          rm -f output/plantao_sc/versao_reel.txt
+          bash meteorologia-3d-engine/tools/alerta_3d.sh output/plantao_sc/roteiro.yaml output/plantao_sc output/plantao_sc/consulta.json
+          grep -qx 'usado=3d' output/plantao_sc/versao_reel.txt || { echo '::error::3D indisponível; nenhuma publicação no modelo antigo'; exit 1; }
+          test -s output/plantao_sc/REEL.mp4
           python scripts/qa_video.py output/plantao_sc/REEL.mp4
-          # A grade não pode usar o frame inicial vazio do HyperFrames.
           test -s output/plantao_sc/CAPA.jpg
-          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x output/plantao_sc/CAPA.jpg)" = "1080x1920"
           test -s output/plantao_sc/capa_ms.txt
+          echo "usado=3d" >> "$GITHUB_OUTPUT"
+          echo "### Versão do alerta: 3D" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -122,14 +118,24 @@ jobs:
           retention-days: 3
       - name: Já publicado? (duplicidade)
         id: dup
-        if: ${{ steps.consulta.outputs.publicar == 'true' && steps.consulta.outputs.simulacao != 'true' }}
+        if: ${{ steps.consulta.outputs.publicar == 'true' && steps.consulta.outputs.simulacao != 'true' && steps.alerta3d.outputs.usado == '3d' }}
         run: |
           python3 - <<'PY'
-          import json, os, pathlib
-          chave = pathlib.Path('output/plantao_sc/chave.txt').read_text().strip()
+          import json, os, pathlib, datetime as dt
+          from zoneinfo import ZoneInfo
+          tz = ZoneInfo("America/Sao_Paulo")
+          hoje = dt.datetime.now(tz).date()
+          chave = hoje.isoformat()
           reg = pathlib.Path('data/alertas_publicados.json')
           doc = json.loads(reg.read_text()) if reg.exists() else {}
           ja = chave in doc
+          for item in doc.values():
+              try:
+                  em = dt.datetime.fromisoformat(item["em"]).astimezone(tz).date()
+              except (KeyError, ValueError, TypeError):
+                  continue
+              if em == hoje and (item.get("media_id") or item.get("status") in {"published", "incerto"}):
+                  ja = True
           print('chave', chave, 'ja_publicado', ja)
           open(os.environ['GITHUB_OUTPUT'], 'a').write(f"seguir={'nao' if ja else 'sim'}\nchave={chave}\n")
           PY
@@ -193,7 +199,7 @@ jobs:
           python3 - <<'PY'
           import json, pathlib, re, datetime as dt
           log = pathlib.Path('output/plantao_sc/publicacao.log')
-          m = re.search(r'media_id=?\s*(\S+)', log.read_text()) if log.exists() else None
+          m = re.search(r'media_confirmada=\s*(\d+)\s+REELS\b', log.read_text()) if log.exists() else None
           reg = pathlib.Path('data/alertas_publicados.json'); doc = json.loads(reg.read_text()) if reg.exists() else {}
           doc['${{ steps.dup.outputs.chave }}'] = {'media_id': m.group(1) if m else None,
               'status': 'published' if m else 'incerto', 'em': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')}
