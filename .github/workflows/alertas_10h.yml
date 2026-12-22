@@ -36,7 +36,7 @@ jobs:
   alerta:
     if: vars.AUTOMATION_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 200
     env:
       TZ: America/Sao_Paulo
       PYTHONUNBUFFERED: '1'
@@ -60,7 +60,8 @@ jobs:
             python -m plantao_sc.simulacao
             echo "publicar=true" >> "$GITHUB_OUTPUT"; echo "simulacao=true" >> "$GITHUB_OUTPUT"
           else
-            python -m plantao_sc.coletar || (sleep 30 && python -m plantao_sc.coletar)
+            # Fonte fora do ar: cópia central e, sem ela, nova tentativa a cada 10 min até 15h.
+            python fontes_reserva.py --ate 15:00 --so-oficiais -- plantao_sc.coletar
             echo "simulacao=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Decisão no resumo
