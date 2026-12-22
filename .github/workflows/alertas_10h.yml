@@ -13,6 +13,10 @@ on:
     # Reserva: o GitHub às vezes não dispara um agendamento. Se o das 13h35
     # já publicou, esta execução para na trava de duplicidade.
     - cron: '50 16 * * *'
+  # Gatilho principal: cron-job.org às 13h40 (Brasília), POST /dispatches
+  # {"event_type":"alertas"}. O agendamento do GitHub atrasa horas: fica de reserva.
+  repository_dispatch:
+    types: [alertas]
   workflow_dispatch:
     inputs:
       simular:
@@ -152,7 +156,7 @@ jobs:
           IG_LIBERACAO_ANTECIPADA: ${{ vars.IG_LIBERACAO_ANTECIPADA }}
         run: python -m src.previsao.publish.janela
       - name: Aguardar 14h para publicar
-        if: steps.janela.outputs.liberada == 'true' && github.event_name == 'schedule'
+        if: steps.janela.outputs.liberada == 'true' && github.event_name != 'workflow_dispatch'
         run: |
           alvo=$(date -d 'today 14:00' +%s); agora=$(date +%s)
           if [ "$agora" -lt "$alvo" ]; then echo "aguardando $((alvo-agora))s até 14h"; sleep $((alvo-agora)); fi
