@@ -78,8 +78,13 @@ jobs:
       - name: Instalar estúdio
         if: steps.consulta.outputs.publicar == 'true'
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q ffmpeg espeak-ng libpango1.0-dev libcairo2-dev pkg-config
+          # o apt do GitHub às vezes trava: 4 min por tentativa, até 3 vezes
+          ok=nao
+          for i in 1 2 3; do
+            if sudo timeout -k 10 240 bash -c "apt-get update -q && apt-get install -y -q ffmpeg espeak-ng libpango1.0-dev libcairo2-dev pkg-config"; then ok=sim; break; fi
+            sleep 5
+          done
+          test "$ok" = sim
           pip install -r requirements/test.txt -r requirements/comunicado.txt -r requirements/characters.txt
       - name: Preparar HyperFrames
         if: steps.consulta.outputs.publicar == 'true'
