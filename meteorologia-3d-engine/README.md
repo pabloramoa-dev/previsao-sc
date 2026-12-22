@@ -97,3 +97,20 @@ python meteorologia-3d-engine/tools/produzir.py --comunicado comunicados/piloto_
   placa QUANDO/ONDE, cidades sob aviso, números grandes, faixa de rodapé (ticker),
   cartões 199/193 e marca d'água "SIMULAÇÃO" quando o roteiro é de teste.
 - Workflow manual **"Alerta em 3D (piloto, sem publicar)"** em qualquer repositório com o motor.
+
+### Rede: um motor só
+
+Todos os canais usam a ação `pabloramoa-dev/previsao-modelo/.github/actions/alerta-3d@main`
+(script `tools/alerta_3d_rede.sh`). Mudou aqui, mudou em todos. O @previsaosc mantém
+uma cópia deste motor (`previsao-sc/meteorologia-3d-engine`), que também serve ao Reel
+das 18h: copie as alterações para lá.
+
+- **Capa só dos alertas** (`engine/capa_alerta.js`): cor do grau, evento gigante, dupla
+  recortada, número do aviso, onde e até quando. Ocupa também os primeiros 0,8 s do
+  vídeo, então aparece mesmo onde o canal não envia capa. Conteúdo entre y=240 e y=1680 (recorte 3:4 da grade).
+- **Sem grau oficial, sem cor inventada**: a capa diz "RISCO PREVISTO" ou "ALERTA".
+- Recursos: rua alagando com carro boiando (só se o aviso fala em alagamento/inundação),
+  viatura com giroflex, números do aviso em destaque, cartão "O QUE FAZER", chuva inclinada pelo vento.
+- `tools/de_beats.py`: converte o roteiro dos canais sem Comunicado em dupla (RJ, Sul Flu, SP, PR, BSB).
+- Cenários: `cidade-rio` (interior), `litoral`, `rio-orla`, `floripa`.
+- Falhou ou estourou o tempo: `usado=normal` e o canal publica o vídeo normal. Desligar: variável `ALERTA_3D=nao`.

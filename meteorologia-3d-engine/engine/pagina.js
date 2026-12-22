@@ -8,6 +8,7 @@ import { criarCidade } from './cidade.js';
 import { criarNuvens, atualizarNuvens, criarChuva, atualizarChuva, criarRaio, criarParticulas, atualizarParticulas } from './clima.js';
 import { criarPersonagem, posar } from './bira.js';
 import { carregarFontes } from './overlay.js';
+import { capaAlerta } from './capa_alerta.js';
 
 const gl = document.getElementById('gl');
 const saida = document.getElementById('saida');
@@ -35,10 +36,10 @@ window.M3D = {
       clima: (s, f) => aplicarClima(mundo, s, f),
       ceuHora: (h, n, f) => aplicarCeuHora(mundo, h, n, f),
       nuvens: (t, s) => atualizarNuvens(nuvens, t, s),
-      chuva: (t, k, c, chao) => atualizarChuva(chuva, t, k, c, chao, .18, mundo.camera.position),
+      chuva: (t, k, c, chao, vento = .18) => atualizarChuva(chuva, t, k, c, chao, vento, mundo.camera.position),
       posarBira: (t, o) => posar(bira, t, o),
       posarP: (n, t, o) => posar(elenco[n], t, o), elenco,
-      particulas: (o) => criarParticulas(mundo.scene, o), atualizarParticulas,
+      particulas: (o) => Object.assign(criarParticulas(mundo.scene, o), { cam: mundo.camera.position }), atualizarParticulas,
     };
     const mod = await import(`../temas/${tema}/cenas.js`);
     this.tema = mod.criarTema(E);
@@ -85,6 +86,8 @@ window.M3D = {
     ctx.font = '800 50px Barlow'; ctx.fillStyle = '#ffffff'; ctx.fillText('@' + this.E.handle, W / 2, H - 130);
     return saida.toDataURL('image/jpeg', .93);
   },
+  /** capa só dos alertas (capa_alerta.js); spec vem de tools/de_comunicado.py */
+  capaAlerta(t, spec) { return capaAlerta(this, gl, saida, ctx, t, spec); },
   trilhos(fps = 10) {
     const out = {};
     for (const [k, fn] of Object.entries(this.tema.trilhos)) {

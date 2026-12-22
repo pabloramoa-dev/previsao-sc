@@ -47,6 +47,8 @@ def abrir(pw, porta, args):
     ep = RAIZ / "config/estado.yaml"
     est = yaml.safe_load(open(ep, encoding="utf-8")) if ep.exists() else {}
     rot0 = yaml.safe_load(open(args.roteiro, encoding="utf-8"))
+    if args.tema == "alerta":       # o roteiro já traz a identidade certa do canal (motor compartilhado pela rede)
+        est.update({k: rot0[k] for k in ("handle", "uf") if rot0.get(k)})
     est.setdefault("handle", rot0.get("handle", "previsaorj")); est.setdefault("uf", rot0.get("uf", "RJ"))
     cfg = {"tempos": json.load(open(args.tempos, encoding="utf-8")),
            "roteiro": yaml.safe_load(open(args.roteiro, encoding="utf-8")),
@@ -71,6 +73,8 @@ def main():
     ap.add_argument("--passo", type=int, default=1, help="2 = 3D \"em dois\" (texto continua a 30 fps), ~2x mais rápido")
     ap.add_argument("--escala", type=float, default=1.0, help="resolução interna do 3D (0.67 = 720x1280, ~2x mais rápido)")
     ap.add_argument("--workers", type=int, default=1, help="navegadores em paralelo (1 por núcleo livre)")
+    ap.add_argument("--abertura", help="JPEG (capa) usado como imagem dos primeiros --abertura-s segundos")
+    ap.add_argument("--abertura-s", type=float, default=.8)
     ap.add_argument("--capa", type=float, help="tempo (s) do quadro usado na capa")
     ap.add_argument("--capa-saida", default="CAPA.jpg")
     a = ap.parse_args()
@@ -88,7 +92,10 @@ def main():
         if a.capa is not None:
             linhas = cfg_linhas = yaml.safe_load(open(a.roteiro, encoding="utf-8")).get("titulo_capa")
             rot = yaml.safe_load(open(a.roteiro, encoding="utf-8"))
-            url = pg.evaluate("([t, l, c, s]) => M3D.capa(t, l, c, s || undefined)", [a.capa, linhas, rot.get("camera_capa"), rot.get("selo_capa")])
+            if rot.get("capa_alerta"):      # capa própria dos alertas
+                url = pg.evaluate("([t, s]) => M3D.capaAlerta(t, s)", [a.capa, rot["capa_alerta"]])
+            else:
+                url = pg.evaluate("([t, l, c, s]) => M3D.capa(t, l, c, s || undefined)", [a.capa, linhas, rot.get("camera_capa"), rot.get("selo_capa")])
             Path(a.capa_saida).write_bytes(base64.b64decode(url.split(",", 1)[1]))
             print(f"[capa] {a.capa_saida}", file=sys.stderr)
         elif a.amostras:
@@ -104,8 +111,11 @@ def main():
             ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(a.fps),
                                    "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(a.crf),
                                    "-pix_fmt", "yuv420p", "-movflags", "+faststart", a.saida], stdin=subprocess.PIPE)
+            capa = Path(a.abertura).read_bytes() if a.abertura else None
             for i in range(n0, n1):
-                url = pg.evaluate("([t, r]) => M3D.quadro(t, .9, r)", [i / a.fps, (i % a.passo) == 0])
+                if capa and i / a.fps < a.abertura_s - 1e-6:
+                    ff.stdin.write(capa); continue
+                url = pg.evaluate("([t, r]) => M3D.quadro(t, .9, r)", [i / a.fps, (i % a.passo) == 0 or i == n0])
                 ff.stdin.write(base64.b64decode(url.split(",", 1)[1]))
                 if i % 60 == 0:
                     el = time.time() - t_ini
@@ -136,6 +146,8 @@ def paralelo(a):
         parte = saida.with_name(f"{saida.stem}_parte{i}.mp4"); partes.append(parte)
         cmd = [sys.executable, __file__, "--tema", a.tema, "--tempos", a.tempos, "--roteiro", a.roteiro,
                "--saida", str(parte), "--fps", str(a.fps), "--ini", str(cortes[i]), "--fim", str(cortes[i + 1]), "--crf", str(a.crf), "--escala", str(a.escala), "--passo", str(a.passo)]
+        if a.abertura:
+            cmd += ["--abertura", a.abertura, "--abertura-s", str(a.abertura_s)]
         if a.handle:
             cmd += ["--handle", a.handle]
         procs.append(subprocess.Popen(cmd))

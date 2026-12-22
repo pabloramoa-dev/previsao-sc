@@ -136,7 +136,8 @@ export function destaque(ctx, linhas, t0, t1, t, { y = 410, cor = AMARELO, icone
   const e = backOut(clamp((t - t0) / .45));
   ctx.save();
   ctx.translate(W / 2, y); ctx.scale(e, e); ctx.globalAlpha = clamp(a * 1.4);
-  ctx.font = '900 176px Poppins';
+  let fs1 = 176; ctx.font = `900 ${fs1}px Poppins`;
+  while (ctx.measureText(linhas[0]).width > W - 190 - (icone ? 150 : 0) && fs1 > 70) { fs1 -= 4; ctx.font = `900 ${fs1}px Poppins`; }
   const w1 = ctx.measureText(linhas[0]).width;
   let fs2 = 54; ctx.font = `700 ${fs2}px Poppins`;
   const maxW = W - 100 - 120 - (icone ? 150 : 0);
@@ -149,7 +150,7 @@ export function destaque(ctx, linhas, t0, t1, t, { y = 410, cor = AMARELO, icone
   const ox = icone ? 70 : 0;
   if (icone) icone(ctx, -w / 2 + 110, 0, t);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = cor; ctx.font = '900 176px Poppins';
+  ctx.fillStyle = cor; ctx.font = `900 ${fs1}px Poppins`;
   // brilho "respirando"
   // brilho só no número, centrado (sem deslocamento) e desligado logo depois
   ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
@@ -406,7 +407,7 @@ export function bannerAlerta(ctx, m, t0, t1, t, y = 300) {
   // tarja do grau
   pilula(ctx, x, y, w, 120, 30); ctx.fillStyle = cor; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
   triangulo(ctx, x + 80, y + 62, 84, '#ffffff');
-  ctx.fillStyle = INK; ctx.font = '900 70px Poppins'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = m.grau === 'vermelho' ? BRANCO : INK; ctx.font = '900 70px Poppins'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText(m.selo_risco || (m.tipo === 'alerta' ? `ALERTA ${String(m.grau || '').toUpperCase()}` : (m.selo || 'AVISO')), x + 150, y + 64, w - 180);
   // título
   ctx.font = '900 66px Poppins';
@@ -444,13 +445,13 @@ export function placaAviso(ctx, d, grau, t0, t1, t, y = 330) {
   ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.lineWidth = 8; ctx.strokeStyle = cor; ctx.stroke();
   pilula(ctx, x, y, w, 96, 40); ctx.fillStyle = cor; ctx.fill();
   const titulo = (d.titulo || d.risco || d.nome || '').toUpperCase();
-  ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = grau === 'vermelho' ? BRANCO : INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   let fs = 50; ctx.font = `900 ${fs}px Poppins`; while (ctx.measureText(titulo).width > w - 80 && fs > 30) { fs -= 2; ctx.font = `900 ${fs}px Poppins`; }
   ctx.fillText(titulo, x + 40, y + 50);
   linhas.forEach(([k, v], i) => {
     const yy = y + 160 + i * 112, kk = easeOut(clamp((t - t0 - .3 - i * .15) / .35));
     ctx.save(); ctx.globalAlpha *= kk; ctx.translate((1 - kk) * 40, 0);
-    ctx.font = '800 34px Barlow'; ctx.fillStyle = cor; ctx.fillText(k, x + 40, yy - 24);
+    ctx.font = '800 34px Barlow'; ctx.fillStyle = grau === 'vermelho' ? '#FF7A6B' : cor; ctx.fillText(k, x + 40, yy - 24);
     let f2 = 46; ctx.font = `700 ${f2}px Poppins`; while (ctx.measureText(v).width > w - 80 && f2 > 28) { f2 -= 2; ctx.font = `700 ${f2}px Poppins`; }
     ctx.fillStyle = BRANCO; ctx.fillText(v, x + 40, yy + 22);
     ctx.restore();
@@ -459,10 +460,10 @@ export function placaAviso(ctx, d, grau, t0, t1, t, y = 330) {
 }
 
 /** chips com as cidades sob aviso (até 12 + "e mais N") */
-export function cidadesAviso(ctx, cidades, t0, t1, t, y = 800) {
+export function cidadesAviso(ctx, cidades, t0, t1, t, y = 800, max = 12, total = 0) {
   const a = clamp((t - t0) / .3) * (1 - clamp((t - t1) / .3));
   if (a <= 0 || !cidades.length) return;
-  const mostra = cidades.slice(0, 12), resto = cidades.length - mostra.length;
+  const mostra = cidades.slice(0, max), resto = Math.max(total, cidades.length) - mostra.length;
   if (resto > 0) mostra.push(`+ ${resto} cidades`);
   ctx.save(); ctx.globalAlpha = clamp(a * 1.3); ctx.font = '700 38px Poppins'; ctx.textBaseline = 'middle';
   let x = 60, yy = y, linha = [];
@@ -531,4 +532,49 @@ export function marcaSimulacao(ctx) {
   ctx.globalAlpha = .22; ctx.fillStyle = '#ffffff'; ctx.fillText('SIMULAÇÃO', 0, -60);
   ctx.font = '800 54px Barlow'; ctx.fillText('NÃO É AVISO REAL', 0, 30);
   ctx.restore();
+}
+
+/** cartão "O QUE FAZER": a orientação falada, grande e com pictograma */
+export function orientacao(ctx, texto, t0, t1, t, y = 300, rot = 'O QUE FAZER') {
+  const a = clamp((t - t0) / .3) * (1 - clamp((t - t1) / .25)); if (a <= 0) return;
+  const e = backOut(clamp((t - t0) / .45)), n = texto.toLowerCase();
+  const tipo = /alagad|água|rio/.test(n) ? 'agua' : /encosta|rachadura/.test(n) ? 'encosta' : /abrigo|coberto|casa/.test(n) ? 'casa' : /árvore|placa|fio/.test(n) ? 'arvore' : 'aviso';
+  const x = 60, w = W - 120, tx = x + 270, tw = w - 310;
+  let fs = 60, ls;
+  const quebra = () => { ctx.font = `900 ${fs}px Poppins`; ls = ['']; for (const p of texto.replace(/[.!]$/, '').split(' ')) { const c = (ls[ls.length - 1] + ' ' + p).trim(); if (ctx.measureText(c).width > tw && ls[ls.length - 1]) ls.push(p); else ls[ls.length - 1] = c; } };
+  ctx.save(); quebra(); while (ls.length * fs * 1.12 > 250 && fs > 32) { fs -= 2; quebra(); }
+  const h = Math.max(300, ls.length * fs * 1.12 + 130);
+  ctx.globalAlpha = clamp(a * 1.4); ctx.translate(W / 2, y + h / 2); ctx.scale(e, e); ctx.translate(-W / 2, -(y + h / 2));
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+  pilula(ctx, x, y, w, h, 44); ctx.fillStyle = BRANCO; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
+  pilula(ctx, x + 36, y - 34, 380, 74, 37); ctx.fillStyle = TEAL; ctx.fill(); ctx.stroke();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = BRANCO; ctx.font = '800 48px Barlow'; ctx.fillText(rot, x + 88, y + 5);
+  pictograma(ctx, x + 145, y + h / 2 + 16, tipo);
+  ctx.fillStyle = INK; ctx.font = `900 ${fs}px Poppins`; ctx.textAlign = 'left';
+  const y0 = y + h / 2 + 18 - (ls.length - 1) * fs * .56; ls.forEach((l, i) => ctx.fillText(l, tx, y0 + i * fs * 1.12));
+  ctx.restore();
+}
+function pictograma(ctx, x, y, tipo) {
+  ctx.save(); ctx.translate(x, y); ctx.lineCap = ctx.lineJoin = 'round';
+  const proib = tipo === 'agua' || tipo === 'arvore';
+  ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.fillStyle = proib ? '#ffffff' : '#FFD166'; ctx.fill(); ctx.lineWidth = 16; ctx.strokeStyle = proib ? '#D92B2B' : INK; ctx.stroke();
+  ctx.fillStyle = INK;
+  if (tipo === 'agua') {   // carro na água
+    ctx.beginPath(); ctx.roundRect(-52, -22, 104, 34, 10); ctx.fill(); ctx.beginPath(); ctx.moveTo(-34, -20); ctx.lineTo(-20, -48); ctx.lineTo(22, -48); ctx.lineTo(38, -20); ctx.fill();
+    ctx.strokeStyle = '#2f8fd0'; ctx.lineWidth = 10;
+    for (const yy of [20, 42]) { ctx.beginPath(); for (let i = -56; i <= 56; i += 4) { const v = yy + Math.sin(i * .17) * 6; i === -56 ? ctx.moveTo(i, v) : ctx.lineTo(i, v); } ctx.stroke(); }
+  } else if (tipo === 'arvore') {
+    ctx.fillRect(-8, 0, 16, 52); ctx.fillStyle = '#3f8f4f'; for (const [a, b, r] of [[0, -28, 32], [-22, -8, 24], [22, -8, 24]]) { ctx.beginPath(); ctx.arc(a, b, r, 0, 7); ctx.fill(); }
+  } else if (tipo === 'casa') {
+    ctx.beginPath(); ctx.moveTo(-58, -4); ctx.lineTo(0, -54); ctx.lineTo(58, -4); ctx.closePath(); ctx.fill(); ctx.fillRect(-40, -6, 80, 54); ctx.fillStyle = '#FFD166'; ctx.fillRect(-13, 12, 26, 36);
+  } else if (tipo === 'encosta') {
+    ctx.beginPath(); ctx.moveTo(-60, 46); ctx.lineTo(-60, -44); ctx.lineTo(56, 46); ctx.closePath(); ctx.fill(); for (const [a, b, r] of [[6, -22, 11], [34, 2, 14], [54, 28, 9]]) { ctx.beginPath(); ctx.arc(a, b, r, 0, 7); ctx.fill(); }
+  } else { ctx.font = '900 130px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 0, 8); }
+  if (proib) { ctx.strokeStyle = '#D92B2B'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(-64, -64); ctx.lineTo(64, 64); ctx.stroke(); }
+  ctx.restore();
+}
+/** clarão que liga a capa (primeiros 0,8 s) à cena */
+export function clarao(ctx, t, t0) {
+  const a = 1 - clamp((t - t0) / .35); if (a <= 0 || t < t0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fffbe6'; ctx.fillRect(0, 0, W, H); ctx.restore();
 }

@@ -98,6 +98,34 @@ export function carro(cor) {
   return g;
 }
 
+/** veículo de emergência genérico (sem marca de órgão) com giroflex */
+export function viatura() {
+  const g = carro('#f4f4f0'), lz = [];
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(1.94, .2, 4.02).translate(0, .66, 0), new THREE.MeshStandardMaterial({ color: '#F07D1A', roughness: .5 })));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(1.3, .08, .36).translate(0, 1.52, -.1), new THREE.MeshStandardMaterial({ color: '#22303c' })));
+  for (const s of [-1, 1]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(.5, .2, .32).translate(s * .36, 1.64, -.1), new THREE.MeshBasicMaterial({ color: s < 0 ? '#ff2a1f' : '#ffb020', fog: false }));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilho(), color: s < 0 ? '#ff3b2a' : '#ffb84a', blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+    halo.position.set(s * .36, 1.66, .1); g.add(m, halo); lz.push([m, halo]);
+  }
+  const luz = new THREE.PointLight('#ff6a2a', 0, 16, 1.4); luz.position.set(0, 2.4, 1.2); g.add(luz);
+  g.userData.piscar = (t) => {
+    lz.forEach(([m, h], i) => {
+      const f = Math.max(0, Math.sin(t * 9 + i * Math.PI)) ** .6;
+      m.material.color.set(i ? '#ffb020' : '#ff2a1f').multiplyScalar(.35 + .9 * f); h.scale.setScalar(.6 + 2.6 * f); h.material.opacity = .9 * f;
+    });
+    luz.color.set(Math.sin(t * 9) > 0 ? '#ff3b2a' : '#ffb84a'); luz.intensity = 26 * Math.abs(Math.sin(t * 9));
+  };
+  return g;
+}
+let _brilho = null;
+function brilho() {
+  if (_brilho) return _brilho;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (_brilho = new THREE.CanvasTexture(c));
+}
+
 function agua(cor, w, d, seg, opacidade = .82) {
   const geo = new THREE.PlaneGeometry(w, d, seg, Math.max(2, Math.round(seg * d / w)));
   geo.rotateX(-Math.PI / 2);
@@ -287,7 +315,8 @@ function ponteHercilioLuz(lote, r) {
 
 export function criarCidade(scene, opts = {}) {
   const floripa = opts.cenario === 'floripa';
-  const orla = opts.cenario === 'rio-orla' || floripa;
+  const pao = opts.cenario === 'rio-orla';
+  const orla = pao || floripa || opts.cenario === 'litoral';   // litoral: praia e coqueiros, sem cartão-postal
   JAN = { acesas: new Lote(), apagadas: new Lote() };
   const grupo = new THREE.Group();
   scene.add(grupo);
@@ -364,10 +393,10 @@ export function criarCidade(scene, opts = {}) {
   for (let z = F - 3; z > L.margem[1] + 2; z -= 7) { if (z > L.cruz[0] - 1 && z < L.cruz[1] + 1) continue; if (z < -1) arvore(obj, -5.4, z, .75, r, .15); arvore(obj, 5.4, z - 2, .75, r, .15); }
   for (let x = X0 + 2; x < X1; x += 5) if (Math.abs(x) > 6) { if (orla && !floripa) coqueiro(obj, x + r(), -23.2 - r() * 1.5, r, B); else if (floripa) arvore(obj, x + r(), -24 - r(), .8, r, B); else arvore(obj, x + r(), (L.margem[0] + L.margem[1]) / 2, .8, r, B); }
   if (floripa) ponteHercilioLuz(obj, r);
-  if (orla && !floripa) {   // Pão de Açúcar e Morro da Urca saindo da baía, com o bondinho
-    const pao = new THREE.SphereGeometry(1, 9, 7); const pp = pao.attributes.position;
+  if (pao) {   // Pão de Açúcar e Morro da Urca saindo da baía, com o bondinho
+    const morro = new THREE.SphereGeometry(1, 9, 7); const pp = morro.attributes.position;
     for (let i = 0; i < pp.count; i++) { const k = 1 + (r() - .5) * .08; pp.setXYZ(i, pp.getX(i) * k, pp.getY(i), pp.getZ(i) * k); }
-    obj.add(pao, '#6f8f6a', matriz(7, -1, -52, 0, .4, -.12, 5.2, 15, 5.6));
+    obj.add(morro, '#6f8f6a', matriz(7, -1, -52, 0, .4, -.12, 5.2, 15, 5.6));
     obj.add(new THREE.SphereGeometry(1, 9, 7), '#5f8a5a', matriz(-4, -1.5, -48, 0, 0, 0, 7.5, 7.5, 6.5));
     obj.add(new THREE.SphereGeometry(1, 8, 6), '#6e9862', matriz(-12, -1.5, -45.5, 0, 0, 0, 5, 3.2, 4));
     for (const [a, b] of [[[-4, 5.8, -48], [7, 13.6, -52]], [[-12, 1.6, -45.5], [-4, 5.8, -48]]]) {

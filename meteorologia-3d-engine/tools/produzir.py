@@ -35,6 +35,7 @@ def main():
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--escala", type=float, default=1.0)
     ap.add_argument("--passo", type=int, default=None, help="2 = 3D em dois; padrão: 2 quando --escala < 1")
+    ap.add_argument("--auto", action="store_true", help="roteiro longo: cenário mais leve para caber no tempo do Actions (textos seguem nítidos)")
     a = ap.parse_args()
 
     out = Path(a.saida); out.mkdir(parents=True, exist_ok=True)
@@ -64,16 +65,13 @@ def main():
     t0 = time.time()
     tool = lambda n: MOTOR / "tools" / n
 
-    rodar([sys.executable, tool("narrar.py"), rot_path, "--saida", out, "--fps", a.fps]); tempos["narracao_s"] = round(time.time() - t0, 1)
+    rodar([sys.executable, tool("narrar.py"), rot_path, "--saida", out, "--fps", a.fps]
+          + (["--inicio", "1.0"] if a.tema == "alerta" else [])); tempos["narracao_s"] = round(time.time() - t0, 1)
+    dur = json.load(open(out / "tempos.json"))["duracao"]
+    if a.auto and a.escala < 1 and dur > 30:      # ~24 s de render por segundo de vídeo no Actions
+        a.escala, a.passo = .5, (3 if dur > 45 else 2)
+        print(f"[auto] {dur:.0f}s de vídeo: escala {a.escala}, passo {a.passo}", file=sys.stderr)
     t1 = time.time()
-    rodar([sys.executable, tool("renderizar.py"), "--tema", a.tema, "--tempos", out / "tempos.json", "--roteiro", rot_path,
-           "--saida", out / "video_mudo.mp4", "--fps", a.fps, "--workers", a.workers, "--escala", a.escala, "--passo", a.passo]); tempos["render_s"] = round(time.time() - t1, 1)
-    sem_trilha = a.tema == "alerta" and not rot.get("trilha")     # alerta sem música, como no 2D
-    rodar([sys.executable, tool("mixar.py"), "--narracao", out / "narracao.wav", "--eventos", out / "eventos_som.json", "--saida", out / "mix.wav"]
-          + (["--trilha-db", "-120"] if sem_trilha else []))
-    rodar(["ffmpeg", "-y", "-loglevel", "error", "-i", out / "video_mudo.mp4", "-i", out / "mix.wav",
-           "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-           "-shortest", "-movflags", "+faststart", out / "VIDEO.mp4"])
     if "tempo_capa" in rot:
         t_capa = rot["tempo_capa"]
     else:   # meio da penúltima fala (a apresentadora de frente, explicando)
@@ -83,6 +81,15 @@ def main():
     (out / "capa_ms.txt").write_text(str(int(t_capa * 1000)))
     rodar([sys.executable, tool("renderizar.py"), "--tema", a.tema, "--tempos", out / "tempos.json", "--roteiro", rot_path,
            "--capa", str(t_capa), "--capa-saida", out / "CAPA.jpg", "--pasta", out / "capa_tmp"])
+    rodar([sys.executable, tool("renderizar.py"), "--tema", a.tema, "--tempos", out / "tempos.json", "--roteiro", rot_path,
+           "--saida", out / "video_mudo.mp4", "--fps", a.fps, "--workers", a.workers, "--escala", a.escala, "--passo", a.passo]
+          + (["--abertura", out / "CAPA.jpg"] if rot.get("capa_alerta") else [])); tempos["render_s"] = round(time.time() - t1, 1)
+    sem_trilha = a.tema == "alerta" and not rot.get("trilha")     # alerta sem música, como no 2D
+    rodar([sys.executable, tool("mixar.py"), "--narracao", out / "narracao.wav", "--eventos", out / "eventos_som.json", "--saida", out / "mix.wav"]
+          + (["--trilha-db", "-120"] if sem_trilha else []))
+    rodar(["ffmpeg", "-y", "-loglevel", "error", "-i", out / "video_mudo.mp4", "-i", out / "mix.wav",
+           "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+           "-shortest", "-movflags", "+faststart", out / "VIDEO.mp4"])
     leg = MOTOR / f"temas/{a.tema}/legenda.txt"
     if leg.exists():
         shutil.copy(leg, out / "LEGENDA.txt")
