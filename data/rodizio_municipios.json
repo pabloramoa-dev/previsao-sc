@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-21T06:01:02-03:00",
+ "atualizado_em": "2026-12-22T06:00:50-03:00",
  "municipios": {
   "aguas_mornas": {
    "origem": "reel",
@@ -37,6 +37,12 @@
    "ultima": "2026-12-14",
    "vezes": 1
   },
+  "ararangua": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-22",
+   "vezes": 1
+  },
   "balneario_barra_do_sul": {
    "origem": "reel",
    "turno": "manha",
@@ -47,6 +53,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-19",
+   "vezes": 1
+  },
+  "barra_velha": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-22",
    "vezes": 1
   },
   "biguacu": {
@@ -115,6 +127,12 @@
    "ultima": "2026-12-14",
    "vezes": 1
   },
+  "garopaba": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-22",
+   "vezes": 1
+  },
   "garuva": {
    "origem": "reel",
    "turno": "manha",
@@ -143,6 +161,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-20",
+   "vezes": 1
+  },
+  "itapoa": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-22",
    "vezes": 1
   },
   "joinville": {
@@ -203,6 +227,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-18",
+   "vezes": 1
+  },
+  "rio_rufino": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-22",
    "vezes": 1
   },
   "saltinho": {
@@ -269,6 +299,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-21",
+   "vezes": 1
+  },
+  "tigrinhos": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-22",
    "vezes": 1
   },
   "tijucas": {
