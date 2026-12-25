@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-24T06:01:02-03:00",
+ "atualizado_em": "2026-12-25T06:01:35-03:00",
  "municipios": {
   "aguas_mornas": {
    "origem": "reel",
@@ -41,6 +41,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-22",
+   "vezes": 1
+  },
+  "ascurra": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-25",
    "vezes": 1
   },
   "balneario_arroio_do_silva": {
@@ -241,6 +247,12 @@
    "ultima": "2026-12-15",
    "vezes": 1
   },
+  "palma_sola": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-25",
+   "vezes": 1
+  },
   "palmeira": {
    "origem": "reel",
    "turno": "manha",
@@ -251,6 +263,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-14",
+   "vezes": 1
+  },
+  "pedras_grandes": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-25",
    "vezes": 1
   },
   "pescaria_brava": {
@@ -319,6 +337,12 @@
    "ultima": "2026-12-14",
    "vezes": 1
   },
+  "sao_francisco_do_sul": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-25",
+   "vezes": 1
+  },
   "sao_joao_do_itaperiu": {
    "origem": "reel",
    "turno": "manha",
@@ -335,6 +359,18 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-21",
+   "vezes": 1
+  },
+  "sao_jose": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-25",
+   "vezes": 1
+  },
+  "sao_jose_do_cerrito": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-25",
    "vezes": 1
   },
   "sao_ludgero": {
