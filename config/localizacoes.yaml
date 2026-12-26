@@ -1,0 +1,21 @@
+# Localização (marcação de lugar) dos Reels no Instagram.
+#
+# `id` é o ID do lugar no Instagram/Facebook, enviado como `location_id` na
+# criação do container. Conferidos em 25/12/2026 nas páginas públicas
+# instagram.com/explore/locations/<id>/ (nome e coordenadas da cidade).
+#
+# Regra: usa a primeira cidade desta lista citada na legenda; sem nenhuma,
+# usa a `reserva`. Se a Meta recusar o lugar, o Reel sai sem localização.
+# Para desligar tudo: ativo: false
+ativo: true
+reserva: florianopolis
+cidades:
+  florianopolis: {nome: Florianópolis, id: '263531711023839'}
+  joinville: {nome: Joinville, id: '107478147335563'}
+  blumenau: {nome: Blumenau, id: '236348351'}
+  chapeco: {nome: Chapecó, id: '520031988379734'}
+  criciuma: {nome: Criciúma, id: '317874502500272'}
+  lages: {nome: Lages, id: '306584708'}
+  rio_do_sul: {nome: Rio do Sul, id: '102413434727017'}
+  sao_miguel_do_oeste: {nome: São Miguel do Oeste, id: '252579359'}
+  cacador: {nome: Caçador, id: '204525832996941'}
