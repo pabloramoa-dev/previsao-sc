@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-25T06:01:35-03:00",
+ "atualizado_em": "2026-12-26T06:00:53-03:00",
  "municipios": {
   "aguas_mornas": {
    "origem": "reel",
@@ -34,8 +34,8 @@
   "araquari": {
    "origem": "reel",
    "turno": "manha",
-   "ultima": "2026-12-14",
-   "vezes": 1
+   "ultima": "2026-12-26",
+   "vezes": 2
   },
   "ararangua": {
    "origem": "reel",
@@ -77,6 +77,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-20",
+   "vezes": 1
+  },
+  "blumenau": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-26",
    "vezes": 1
   },
   "bocaina_do_sul": {
@@ -133,6 +139,12 @@
    "ultima": "2026-12-20",
    "vezes": 1
   },
+  "cunha_pora": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-26",
+   "vezes": 1
+  },
   "dionisio_cerqueira": {
    "origem": "reel",
    "turno": "manha",
@@ -161,6 +173,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-21",
+   "vezes": 1
+  },
+  "governador_celso_ramos": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-26",
    "vezes": 1
   },
   "gravatal": {
@@ -217,6 +235,12 @@
    "ultima": "2026-12-17",
    "vezes": 1
   },
+  "laguna": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-26",
+   "vezes": 1
+  },
   "luiz_alves": {
    "origem": "reel",
    "turno": "manha",
@@ -239,6 +263,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-15",
+   "vezes": 1
+  },
+  "painel": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-26",
    "vezes": 1
   },
   "palhoca": {
