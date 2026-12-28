@@ -1,10 +1,16 @@
 {
- "atualizado_em": "2026-12-27T06:00:53-03:00",
+ "atualizado_em": "2026-12-28T06:01:32-03:00",
  "municipios": {
   "aguas_mornas": {
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-16",
+   "vezes": 1
+  },
+  "alfredo_wagner": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-28",
    "vezes": 1
   },
   "anchieta": {
@@ -29,6 +35,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-19",
+   "vezes": 1
+  },
+  "apiuna": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-28",
    "vezes": 1
   },
   "araquari": {
@@ -169,6 +181,12 @@
    "ultima": "2026-12-14",
    "vezes": 1
   },
+  "flor_do_sertao": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-28",
+   "vezes": 1
+  },
   "florianopolis": {
    "origem": "reel",
    "turno": "manha",
@@ -259,6 +277,12 @@
    "ultima": "2026-12-17",
    "vezes": 1
   },
+  "lages": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-28",
+   "vezes": 1
+  },
   "laguna": {
    "origem": "reel",
    "turno": "manha",
@@ -286,8 +310,8 @@
   "massaranduba": {
    "origem": "reel",
    "turno": "manha",
-   "ultima": "2026-12-16",
-   "vezes": 1
+   "ultima": "2026-12-28",
+   "vezes": 2
   },
   "navegantes": {
    "origem": "reel",
@@ -323,6 +347,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-14",
+   "vezes": 1
+  },
+  "passo_de_torres": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-28",
    "vezes": 1
   },
   "pedras_grandes": {
