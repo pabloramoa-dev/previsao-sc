@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-28T06:01:32-03:00",
+ "atualizado_em": "2026-12-29T06:01:00-03:00",
  "municipios": {
   "aguas_mornas": {
    "origem": "reel",
@@ -29,6 +29,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-18",
+   "vezes": 1
+  },
+  "anitapolis": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-29",
    "vezes": 1
   },
   "antonio_carlos": {
@@ -235,6 +241,12 @@
    "ultima": "2026-12-23",
    "vezes": 1
   },
+  "ilhota": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-29",
+   "vezes": 1
+  },
   "imarui": {
    "origem": "reel",
    "turno": "manha",
@@ -265,6 +277,12 @@
    "ultima": "2026-12-27",
    "vezes": 1
   },
+  "jaguaruna": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-29",
+   "vezes": 1
+  },
   "jaragua_do_sul": {
    "origem": "reel",
    "turno": "manha",
@@ -274,8 +292,8 @@
   "joinville": {
    "origem": "reel",
    "turno": "manha",
-   "ultima": "2026-12-17",
-   "vezes": 1
+   "ultima": "2026-12-29",
+   "vezes": 2
   },
   "lages": {
    "origem": "reel",
@@ -475,6 +493,12 @@
    "ultima": "2026-12-23",
    "vezes": 1
   },
+  "sao_miguel_do_oeste": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-29",
+   "vezes": 1
+  },
   "sao_pedro_de_alcantara": {
    "origem": "reel",
    "turno": "manha",
@@ -521,6 +545,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-19",
+   "vezes": 1
+  },
+  "urupema": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-29",
    "vezes": 1
   }
  },
