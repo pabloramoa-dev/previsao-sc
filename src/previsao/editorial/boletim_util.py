@@ -450,8 +450,7 @@ def batidas_util(snapshot, amanha, cidades):
                         tema='chuva', sub=sub, local=local,
                         destaque_local=True))   # protegido contra o corte de duração
     elif _divergem(locs):
-        b.append(batida('Os modelos não concordam sobre chuva: pode ter pancada isolada. '
-                        'Vale conferir de novo antes de sair.'))
+        b.append(batida('Os modelos não concordam sobre chuva: pode ter pancada isolada.'))
 
     # 3) calor de verdade
     if calor_sens:
@@ -475,9 +474,8 @@ def batidas_util(snapshot, amanha, cidades):
                    key=lambda l: l['inmet']['umidade_min'])
     if secos:
         u = secos[0]['inmet']['umidade_min']
-        b.append(batida(f"Tempo seco: umidade de até {u} por cento {_em(secos[0]['name'])}. "
-                        'Evite exercício no meio da tarde.', 'gancho',
-                        f"Tempo seco: umidade de até {u}% {_em(secos[0]['name'])}. Evite exercício no meio da tarde.",
+        b.append(batida(f"Tempo seco: umidade de até {u} por cento {_em(secos[0]['name'])}.", 'gancho',
+                        f"Tempo seco: umidade de até {u}% {_em(secos[0]['name'])}.",
                         numero=f'{u}%', tema='seco', sub='UMIDADE DO AR · ' + quando.upper(),
                         local=secos[0]['name'].upper()))
 
@@ -570,9 +568,6 @@ def legenda_util(snapshot, batidas, amanha, assinatura='', hashtags=''):
             extra = f" · chuva {c['hora_chuva']}" if c.get('hora_chuva') else ''
             sens = f" · sensação {c['sensacao']}°" if c.get('sensacao') else ''
             linhas.append(f"📍 {c['nome']}: {c['min']:g}° a {c['max']:g}°{sens}{extra}")
-    dica = next((x for x in batidas[1:] if x['tipo'] == 'nenhum'), None)
-    if dica:
-        linhas += ['', '💡 ' + dica['legenda']]
     cta = next((x for x in batidas if x['tipo'] == 'cta'), None)
     if cta:
         linhas += ['', cta['legenda'] + ' 👇']
