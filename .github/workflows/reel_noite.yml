@@ -289,6 +289,10 @@ jobs:
           if python -c "import json,sys,alerta_completo as a; sys.exit(0 if a.batidas_noite(json.load(open('output/snapshot.json'))) else 1)"; then
             echo "### Versão do Reel: normal (abre com o alerta de amanhã)" >> "$GITHUB_STEP_SUMMARY"; exit 0
           fi
+          # Idem quando o vídeo confirma um alerta anterior (previsto_confirmado.py).
+          if [ -f output/confirmacao.json ]; then
+            echo "### Versão do Reel: normal (diz que o alerta anterior aconteceu)" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
           bash meteorologia-3d-engine/tools/reel_noite_3d.sh \
             "${{ steps.pauta.outputs.formato }}" "${{ steps.pauta.outputs.personagem }}" "$ALVO"
           echo "### Versão do Reel: $(cat output/versao_reel.txt 2>/dev/null || echo 'normal')" >> "$GITHUB_STEP_SUMMARY"
