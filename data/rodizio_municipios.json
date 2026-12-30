@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-29T06:01:00-03:00",
+ "atualizado_em": "2026-12-30T06:01:30-03:00",
  "municipios": {
   "aguas_mornas": {
    "origem": "reel",
@@ -76,8 +76,8 @@
   "balneario_barra_do_sul": {
    "origem": "reel",
    "turno": "manha",
-   "ultima": "2026-12-18",
-   "vezes": 1
+   "ultima": "2026-12-30",
+   "vezes": 2
   },
   "balneario_camboriu": {
    "origem": "reel",
@@ -127,6 +127,12 @@
    "ultima": "2026-12-15",
    "vezes": 1
   },
+  "botuvera": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-30",
+   "vezes": 1
+  },
   "camboriu": {
    "origem": "reel",
    "turno": "manha",
@@ -173,6 +179,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-26",
+   "vezes": 1
+  },
+  "descanso": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-30",
    "vezes": 1
   },
   "dionisio_cerqueira": {
@@ -337,6 +349,12 @@
    "ultima": "2026-12-15",
    "vezes": 1
   },
+  "otacilio_costa": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-30",
+   "vezes": 1
+  },
   "painel": {
    "origem": "reel",
    "turno": "manha",
@@ -371,6 +389,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-28",
+   "vezes": 1
+  },
+  "paulo_lopes": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-30",
    "vezes": 1
   },
   "pedras_grandes": {
@@ -425,6 +449,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-15",
+   "vezes": 1
+  },
+  "santa_rosa_do_sul": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2026-12-30",
    "vezes": 1
   },
   "santa_terezinha_do_progresso": {
