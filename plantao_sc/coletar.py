@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import requests
+import cap_sul
 import yaml
 from urllib.parse import urljoin, urlparse
 from politica_alertas import filtrar_oficiais as _pol_oficiais, filtrar_modelos as _pol_modelos
@@ -73,47 +74,18 @@ def obter(url,params=None):
                 raise
             time.sleep(10*(tentativa+1))
 
+def converter_cap(a):
+    tipo=TIPOS.get(normal(a["evento"])) or tipo_hidro(a["evento"])
+    if not tipo:return None
+    return dict(tipo=tipo,inicio=a["inicio"],fim=a["fim"],local=a["cidades"][0],cidades=a["cidades"],
+                aviso_id=a["id"],severidade=a["severidade"],evento=a["evento"],url=a["url"],fonte=a["fonte"],
+                descricao=a["descricao"],emitido_em=a["emitido_em"],assinatura=cap_sul.assinatura(a))
+
 def avisos_inmet(agora):
-    j=obter(INMET).json()
-    if not isinstance(j.get("hoje"),list) or not isinstance(j.get("futuro"),list):
-        raise ValueError("Lista INMET incompleta")
-    ids=set()
-    for item in j["hoje"]+j["futuro"]:
-        municipios=normal(item.get("municipios",""))
-        if re.search(r"\s-\sSC\s+\(42\d{5}\)",municipios):
-            ids.add(str(item["id"]))
-    out=[]
-    for ident in sorted(ids):
-        if not ident.isdigit(): raise ValueError("ID inválido do INMET")
-        root=ET.fromstring(obter("https://apiprevmet3.inmet.gov.br/avisos/rss/"+ident).content)
-        def top(k):return root.findtext("c:"+k,"",NS)
-        if top("status")!="Actual" or top("msgType") not in ("Alert","Update") or top("scope")!="Public":
-            continue
-        if not top("sender").lower().endswith("@inmet.gov.br"):continue
-        emitido=dt.datetime.fromisoformat(top("sent"))
-        if not emitido.tzinfo or emitido > agora+dt.timedelta(minutes=5):continue
-        for info in root.findall("c:info",NS):
-            def field(k):return info.findtext("c:"+k,"",NS)
-            if field("language") not in ("pt","pt-BR"):continue
-            tipo=TIPOS.get(normal(field("event")))
-            if not tipo:continue
-            inicio=dt.datetime.fromisoformat(field("onset") or field("effective"))
-            fim=dt.datetime.fromisoformat(field("expires"))
-            if not inicio.tzinfo or not fim.tzinfo or fim<=agora or inicio>agora+dt.timedelta(hours=24):
-                continue
-            params={p.findtext("c:valueName","",NS):p.findtext("c:value","",NS)
-                    for p in info.findall("c:parameter",NS)}
-            municipios_ba=re.findall(
-                r"(?:^|,)\s*([^,]+?)\s+-\s+SC\s+\(\d{7}\)",params.get("Municipios",""))
-            cidades=list(dict.fromkeys(x.strip() for x in municipios_ba))
-            url=field("web")
-            if not cidades or not url.startswith("https://avisos.inmet.gov.br/"):
-                continue
-            out.append({"tipo":tipo,"inicio":inicio.isoformat(),"fim":fim.isoformat(),
-                        "local":cidades[0],"cidades":cidades,"aviso_id":top("identifier"),
-                        "severidade":field("severity"),"evento":field("event"),
-                        "url":url,"fonte":"INMET","descricao":field("description")})
-    return list({(x["aviso_id"],x["tipo"],x["inicio"]):x for x in out}.values())
+    aa,erros=cap_sul.consultar(agora,cap_sul.cadastro(),"SC","INMET")
+    if erros: print("INMET revisão:",erros)
+    if erros and os.getenv("SC_ALERTA_URGENTE")=="true":return []
+    return [x for a in aa if (x:=converter_cap(a))]
 
 def horas(resposta,agora):
     hourly=resposta["hourly"]; units=resposta["hourly_units"]
@@ -162,56 +134,9 @@ def tipo_hidro(texto):
         if re.search(padrao,t):return tipo
 
 def avisos_defesa(agora, cadastro):
-    root=ET.fromstring(obter(IDAP).content)
-    validos={str(x["ibge"]):x["name"] for x in cadastro}
-    avisos=list(root.findall(".//{*}alert"))
-    if root.tag.split("}")[-1]=="alert":avisos=[root]
-    links=[]
-    for item in root.findall(".//{*}item")+root.findall(".//{*}entry"):
-        for node in item:
-            if node.tag.split("}")[-1] in ("link","enclosure"):
-                url=urljoin(IDAP,node.get("href") or node.get("url") or node.text or "")
-                u=urlparse(url)
-                if u.scheme=="https" and u.hostname in ("idapfile.mdr.gov.br","idap.mdr.gov.br","idapfile.midr.gov.br") and url!=IDAP:
-                    links.append(url)
-    erros=[]
-    for url in list(dict.fromkeys(links))[:150]:
-        try:
-            el=ET.fromstring(obter(url).content)
-            if el.tag.split("}")[-1]=="alert":avisos.append(el)
-        except Exception as exc:erros.append(str(exc))
-    if links and erros and not avisos:raise ValueError("CAP Defesa Civil indisponível: "+erros[0])
-    if not avisos and not links and root.tag.split("}")[-1] not in ("rss","feed"):
-        raise ValueError("Formato IDAP desconhecido")
-    if root.findall(".//{*}item") and not avisos and not links:
-        raise ValueError("RSS IDAP sem CAP acessível")
-    out=[]
-    for a in avisos:
-        if campo(a,"status")!="Actual" or campo(a,"scope")!="Public" or campo(a,"msgType") not in ("Alert","Update"):continue
-        for info in a.findall("{*}info"):
-            tipo=tipo_hidro(campo(info,"event"))
-            if not tipo:continue
-            try:
-                inicio=dt.datetime.fromisoformat(campo(info,"onset") or campo(info,"effective") or campo(a,"sent"))
-                fim=dt.datetime.fromisoformat(campo(info,"expires"))
-                if not inicio.tzinfo or not fim.tzinfo or fim<=agora or inicio>agora+dt.timedelta(hours=24):continue
-            except ValueError:continue
-            cidades=[]
-            for area in info.findall("{*}area"):
-                for g in area.findall("{*}geocode"):
-                    for cod in re.findall(r"\b42\d{5}\b",campo(g,"value")):
-                        if cod in validos:cidades.append(validos[cod])
-                # Aceitar nomes explicitamente associados à UF, nunca por substring.
-                for nome in re.split(r"[,;]",campo(area,"areaDesc")):
-                    m=re.fullmatch(r"\s*(.*?)\s*[-/]\s*SC\s*",nome,flags=re.I)
-                    if m:
-                        cidades.extend(v for v in validos.values() if normal(v)==normal(m.group(1)))
-            cidades=list(dict.fromkeys(cidades))
-            if not cidades:continue
-            out.append(dict(tipo=tipo,local=cidades[0],cidades=cidades,inicio=inicio.isoformat(),fim=fim.isoformat(),
-                aviso_id=campo(a,"identifier"),severidade=campo(info,"severity"),evento=campo(info,"event"),
-                url=campo(info,"web") or IDAP,fonte="Defesa Civil (IDAP)",descricao=campo(info,"description")))
-    return out,erros
+    aa,erros=cap_sul.consultar(agora,cap_sul.cadastro(),"SC","Defesa Civil (IDAP)")
+    if erros and os.getenv("SC_ALERTA_URGENTE")=="true":return [],erros
+    return [x for a in aa if (x:=converter_cap(a))],erros
 
 def modelos(agora,cadastro):
     # Consulta todos os municípios, em lotes limitados.
@@ -255,13 +180,17 @@ def verificar():
             fontes[nome]={"status":"parcial" if erros else "ok","avisos":len(aa),"erros":erros}
         except Exception as exc:fontes[nome]={"status":"falha","erro":str(exc)}
     # Modelos não impedem um aviso oficial válido de gerar o vídeo.
-    previstos,n,erros=modelos(agora,cadastro)
-    fontes["ICON + GFS"]={"status":"ok" if n==295 else "parcial" if n else "falha","cidades":n,"erros":erros}
+    rapido=os.getenv("SC_ALERTA_URGENTE")=="true"
+    previstos,n,erros=([],0,[]) if rapido else modelos(agora,cadastro)
+    if not rapido: fontes["ICON + GFS"]={"status":"ok" if n==295 else "parcial" if n else "falha","cidades":n,"erros":erros}
     niveis={"Extreme":3,"Severe":2,"Moderate":1,"Minor":0,"Unknown":0}
     oficiais.sort(key=lambda a:(-niveis.get(a["severidade"],0),-PRIORIDADE[a["tipo"]]))
-    oficiais,_motivo_politica=_pol_oficiais(oficiais,agora)
-    from alerta_amanha import completar
-    oficiais=completar(oficiais,agora,cadastro)   # opcional: sem ele o alerta sai igual
+    if rapido:
+        oficiais=[a for a in oficiais if cap_sul.urgente(a,agora)]
+    else:
+        oficiais,_motivo_politica=_pol_oficiais(oficiais,agora)
+        from alerta_amanha import completar
+        oficiais=completar(oficiais,agora,cadastro)   # opcional: sem ele o alerta sai igual
     # Regra do titular (06/12/2026): só aviso oficial verificado vira vídeo.
     # Sinal de modelo fica no relatório, para quem monitora, e nunca é publicado.
     eventos=oficiais

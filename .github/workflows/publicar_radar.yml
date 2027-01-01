@@ -43,7 +43,7 @@ jobs:
       OCORRENCIA_ID: ${{ github.event.client_payload.id }}
       HANDLE: previsaosc
       # publica só se o radar mandou publicar (modo=publicacao) E este canal liberou (RADAR_PUBLICAR não é false)
-      PUBLICAR: ${{ (github.event_name == 'repository_dispatch' && github.event.client_payload.publicar == 'sim' && vars.RADAR_PUBLICAR != 'false' && vars.AUTOMATION_ENABLED == 'true' && vars.EXPECTED_IG_USERNAME == 'previsaosc') || (github.event_name == 'workflow_dispatch' && inputs.publicar && vars.AUTOMATION_ENABLED == 'true' && vars.RADAR_PUBLICAR != 'false' && vars.EXPECTED_IG_USERNAME == 'previsaosc') }}
+      PUBLICAR: ${{ (github.event_name == 'repository_dispatch' && github.event.client_payload.publicar == 'sim' && contains(github.event.client_payload.id, '-oficialsc_') && vars.AUTOMATION_ENABLED == 'true' && vars.EXPECTED_IG_USERNAME == 'previsaosc') || (github.event_name == 'workflow_dispatch' && inputs.publicar && vars.AUTOMATION_ENABLED == 'true' && vars.RADAR_PUBLICAR != 'false' && vars.EXPECTED_IG_USERNAME == 'previsaosc') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -94,6 +94,7 @@ jobs:
             --legenda /tmp/LEGENDA.txt --handle "$HANDLE" ${CAPA_URL:+--capa-url "$CAPA_URL"} $EXTRA \
             | tee -a "$GITHUB_STEP_SUMMARY"
           if [[ -n "$ref" ]]; then
-            # Só registra após o publicador confirmar a mídia na Meta.
+            # Só registra após confirmação explícita do ID Meta.
+            grep -Eq '^(PUBLICADO|DUPLICADA) media_id=[0-9]+( |$)' "$GITHUB_STEP_SUMMARY" || { echo "::error::Sem recibo Meta; não registrar"; exit 1; }
             gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/$ref" -f "sha=$GITHUB_SHA" --silent
           fi

@@ -13,6 +13,7 @@ on:
     # Reserva: o GitHub às vezes não dispara um agendamento. Se o das 13h35
     # já publicou, esta execução para na trava de duplicidade.
     - cron: '50 16 * * *'
+    - cron: '12,27,42,57 * * * *' # Plantão CAP urgente
   # Gatilho principal: cron-job.org às 13h40 (Brasília), POST /dispatches
   # {"event_type":"alertas"}. O agendamento do GitHub atrasa horas: fica de reserva.
   repository_dispatch:
@@ -29,12 +30,31 @@ on:
         default: false
 permissions:
   contents: write
-concurrency:
-  group: canal-publicacao
-  cancel-in-progress: false
+env:
+  SC_ALERTA_URGENTE: ${{ github.event_name == 'schedule' && github.event.schedule == '12,27,42,57 * * * *' && 'true' || 'false' }}
 jobs:
+  prechecagem:
+    if: github.event_name == 'schedule' && github.event.schedule == '12,27,42,57 * * * *' && vars.AUTOMATION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    outputs:
+      seguir: ${{ steps.dup.outputs.seguir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q requests PyYAML
+      - run: python -m plantao_sc.coletar
+      - id: dup
+        run: python -m plantao_sc.decisao
   alerta:
-    if: vars.AUTOMATION_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    needs: prechecagem
+    if: ${{ always() && (github.event_name == 'workflow_dispatch' || (vars.AUTOMATION_ENABLED == 'true' && (github.event.schedule != '12,27,42,57 * * * *' || needs.prechecagem.outputs.seguir == 'sim'))) }}
+    concurrency:
+      group: canal-publicacao
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 200
     env:
@@ -61,7 +81,7 @@ jobs:
             echo "publicar=true" >> "$GITHUB_OUTPUT"; echo "simulacao=true" >> "$GITHUB_OUTPUT"
           else
             # Fonte fora do ar: cópia central e, sem ela, nova tentativa a cada 10 min até 15h.
-            python fontes_reserva.py --ate 15:00 --so-oficiais -- plantao_sc.coletar
+            if [[ "$SC_ALERTA_URGENTE" == "true" ]]; then python -m plantao_sc.coletar; else python fontes_reserva.py --ate 15:00 --so-oficiais -- plantao_sc.coletar; fi
             echo "simulacao=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Decisão no resumo
@@ -75,13 +95,17 @@ jobs:
           for n, v in (d.get('fontes') or {}).items(): print('-', n, v.get('status'))
           print('Sinais de modelo (não publicados):', len(d.get('sinais_modelos') or []))
           PY
-      - name: Roteiro (só aviso oficial vigente)
+      - name: Filtrar avisos inéditos antes de renderizar
+        id: dup
         if: steps.consulta.outputs.publicar == 'true'
+        run: python -m plantao_sc.decisao
+      - name: Roteiro (só aviso oficial vigente)
+        if: steps.dup.outputs.seguir == 'sim'
         run: |
           python -m plantao_sc.renderizar
           python3 -c "import json,hashlib;d=json.load(open('output/plantao_sc/consulta.json'));k='|'.join(sorted(f\"{a['aviso_id']}:{a['severidade']}\" for a in d['avisos_oficiais']));open('output/plantao_sc/chave.txt','w').write(hashlib.sha256(k.encode()).hexdigest()[:16])"
       - name: Instalar estúdio
-        if: steps.consulta.outputs.publicar == 'true'
+        if: steps.dup.outputs.seguir == 'sim'
         run: |
           # o apt do GitHub às vezes trava: 4 min por tentativa, até 3 vezes
           ok=nao
@@ -92,17 +116,17 @@ jobs:
           test "$ok" = sim
           pip install -r requirements/test.txt -r requirements/comunicado.txt -r requirements/characters.txt
       - name: Preparar HyperFrames
-        if: steps.consulta.outputs.publicar == 'true'
+        if: steps.dup.outputs.seguir == 'sim'
         uses: ./.github/actions/setup-hyperframes
       - uses: actions/setup-node@v4
-        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
+        if: steps.dup.outputs.seguir == 'sim' && env.ALERTA_3D == 'sim'
         with: {node-version: "22"}
       - uses: actions/cache@v4
-        if: steps.consulta.outputs.publicar == 'true' && env.ALERTA_3D == 'sim'
+        if: steps.dup.outputs.seguir == 'sim' && env.ALERTA_3D == 'sim'
         with: {path: ~/.cache/previsao_kokoro, key: kokoro-v1.0}
       - name: Render obrigatório do alerta em 3D
         id: alerta3d
-        if: steps.consulta.outputs.publicar == 'true'
+        if: steps.dup.outputs.seguir == 'sim'
         env:
           QA_DUR_MAX: "120"
         run: |
@@ -126,38 +150,15 @@ jobs:
           path: output/plantao_sc/
           if-no-files-found: warn
           retention-days: 3
-      - name: Já publicado? (duplicidade)
-        id: dup
-        if: ${{ steps.consulta.outputs.publicar == 'true' && steps.consulta.outputs.simulacao != 'true' && steps.alerta3d.outputs.usado == '3d' }}
-        run: |
-          python3 - <<'PY'
-          import json, os, pathlib, datetime as dt
-          from zoneinfo import ZoneInfo
-          tz = ZoneInfo("America/Sao_Paulo")
-          hoje = dt.datetime.now(tz).date()
-          chave = hoje.isoformat()
-          reg = pathlib.Path('data/alertas_publicados.json')
-          doc = json.loads(reg.read_text()) if reg.exists() else {}
-          ja = chave in doc
-          for item in doc.values():
-              try:
-                  em = dt.datetime.fromisoformat(item["em"]).astimezone(tz).date()
-              except (KeyError, ValueError, TypeError):
-                  continue
-              if em == hoje and (item.get("media_id") or item.get("status") in {"published", "incerto"}):
-                  ja = True
-          print('chave', chave, 'ja_publicado', ja)
-          open(os.environ['GITHUB_OUTPUT'], 'a').write(f"seguir={'nao' if ja else 'sim'}\nchave={chave}\n")
-          PY
       - name: Janela de publicação (pausa de 96 h)
         id: janela
-        if: ${{ steps.dup.outputs.seguir == 'sim' && (github.event_name != 'workflow_dispatch' || inputs.publicar) }}
+        if: ${{ steps.dup.outputs.seguir == 'sim' && steps.consulta.outputs.simulacao != 'true' && steps.alerta3d.outputs.usado == '3d' && (github.event_name != 'workflow_dispatch' || inputs.publicar) }}
         env:
           IG_CONNECTED_AT: ${{ vars.IG_CONNECTED_AT }}
           IG_LIBERACAO_ANTECIPADA: ${{ vars.IG_LIBERACAO_ANTECIPADA }}
         run: python -m src.previsao.publish.janela
       - name: Aguardar 14h para publicar
-        if: steps.janela.outputs.liberada == 'true' && github.event_name != 'workflow_dispatch'
+        if: steps.janela.outputs.liberada == 'true' && github.event_name != 'workflow_dispatch' && env.SC_ALERTA_URGENTE != 'true'
         run: |
           alvo=$(date -d 'today 14:00' +%s); agora=$(date +%s)
           if [ "$agora" -lt "$alvo" ]; then echo "aguardando $((alvo-agora))s até 14h"; sleep $((alvo-agora)); fi
@@ -185,6 +186,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$PREVISAO_CAPA_URL"
+          python -c 'import json,datetime as d; p=json.load(open("output/plantao_sc/consulta.json")); assert all(d.datetime.fromisoformat(a["fim"])>d.datetime.now(d.timezone.utc) for a in p["avisos_oficiais"]), "Aviso expirado antes da publicação"'
           export PREVISAO_CAPA_MS=$(cat output/plantao_sc/capa_ms.txt)
           python -m src.previsao.publish.cli --video-url "${{ steps.media.outputs.url }}" \
             --caption-file output/plantao_sc/LEGENDA.txt --publish | tee output/plantao_sc/publicacao.log
@@ -211,8 +213,11 @@ jobs:
           log = pathlib.Path('output/plantao_sc/publicacao.log')
           m = re.search(r'media_confirmada=\s*(\d+)\s+REELS\b', log.read_text()) if log.exists() else None
           reg = pathlib.Path('data/alertas_publicados.json'); doc = json.loads(reg.read_text()) if reg.exists() else {}
+          from cap_sul import assinatura, SEVERIDADES
+          consulta=json.loads(pathlib.Path('output/plantao_sc/consulta.json').read_text())
           doc['${{ steps.dup.outputs.chave }}'] = {'media_id': m.group(1) if m else None,
-              'status': 'published' if m else 'incerto', 'em': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')}
+              'status': 'published' if m else 'incerto', 'em': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+              'extraordinario': consulta.get('extraordinario',False), 'avisos': [{'id': a['aviso_id'],'nivel': SEVERIDADES.get(a['severidade'],0),'assinatura': a.get('assinatura') or assinatura(a)} for a in consulta['avisos_oficiais']]}
           reg.write_text(json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
           PY
           git config user.name  "github-actions[bot]"
