@@ -160,7 +160,7 @@ def urgente(a, agora):
         sev=SEVERIDADES.get(a["severidade"],0)
         t=norm(a.get("evento") or a.get("tipo",""))
         return (ini<=agora+dt.timedelta(hours=2) and agora<fim and ini<fim and sent<=agora+dt.timedelta(minutes=5)
-                and any(x in t for x in ("tornado","tempest","temporal","granizo","vendaval","vento","chuva","inund","enxurr","alag","ciclone"))
+                and any(x in t for x in ("tornado","tempest","tempora","granizo","vendaval","vento","chuva","inund","enxurr","alag","ciclone"))
                 and (sev==3 or (sev==2 and agora-sent<=dt.timedelta(hours=6) and ("tornado" in t or fim-ini<=dt.timedelta(hours=6)))))
     except (ValueError,TypeError,KeyError):return False
 
@@ -168,8 +168,8 @@ def assinatura(a):
     """Chave semântica adicional (mesma ameaça/área/validade entre fontes)."""
     import hashlib
     t=norm(a.get("evento") or a.get("tipo",""))
-    tipo=next((k for k in ("tornado","granizo","tempest","temporal","chuva","inund","enxurr","alag","vento","vendaval","ciclone") if k in t),t)
-    tipo={"tempest":"temporal","vendaval":"vento"}.get(tipo,tipo)
+    tipo=next((k for k in ("tornado","granizo","tempest","tempora","chuva","inund","enxurr","alag","vento","vendaval","ciclone") if k in t),t)
+    tipo={"tempest":"temporal","tempora":"temporal","vendaval":"vento"}.get(tipo,tipo)
     cidades=sorted(norm(x) for x in (a.get("cidades") or a.get("geocodes_rs") or []))
     try: fim=dt.datetime.fromisoformat(a["fim"]).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H")
     except (ValueError,KeyError): fim=str(a.get("fim"))

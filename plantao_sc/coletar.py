@@ -81,11 +81,11 @@ def converter_cap(a):
                 aviso_id=a["id"],severidade=a["severidade"],evento=a["evento"],url=a["url"],fonte=a["fonte"],
                 descricao=a["descricao"],emitido_em=a["emitido_em"],assinatura=cap_sul.assinatura(a))
 
-def avisos_inmet(agora):
+def avisos_inmet(agora, com_erros=False):
     aa,erros=cap_sul.consultar(agora,cap_sul.cadastro(),"SC","INMET")
     if erros: print("INMET revisão:",erros)
-    if erros and os.getenv("SC_ALERTA_URGENTE")=="true":return []
-    return [x for a in aa if (x:=converter_cap(a))]
+    avisos=[] if erros and os.getenv("SC_ALERTA_URGENTE")=="true" else [x for a in aa if (x:=converter_cap(a))]
+    return (avisos,erros) if com_erros else avisos
 
 def horas(resposta,agora):
     hourly=resposta["hourly"]; units=resposta["hourly_units"]
@@ -130,7 +130,7 @@ def campo(n,k):
 
 def tipo_hidro(texto):
     t=normal(texto)
-    for padrao,tipo in [(r"DESLIZ|MOVIMENTO DE MASSA","deslizamento"),(r"RESSACA|AGITACAO MARITIMA|ONDAS","ressaca"),(r"BAIXA UMIDADE","umidade"),(r"GEADA","geada"),(r"FRIO|DECLINIO DE TEMPERATURA","frio"),(r"CALOR","calor"),(r"TORNADO","tornado"),(r"TRANSBORD|INUNDAC|ENCHENTE","inundacao"),(r"ENXURRADA","enxurrada"),(r"ALAGAMENTO","alagamento"),(r"GRANIZO","granizo"),(r"TEMPESTADE|TEMPORAL","temporal"),(r"CHUVA","chuva"),(r"VENDAVAL|VENTO","vento"),(r"CICLONE","ciclone")]:
+    for padrao,tipo in [(r"DESLIZ|MOVIMENTO DE MASSA","deslizamento"),(r"RESSACA|AGITACAO MARITIMA|ONDAS","ressaca"),(r"BAIXA UMIDADE","umidade"),(r"GEADA","geada"),(r"FRIO|DECLINIO DE TEMPERATURA","frio"),(r"CALOR","calor"),(r"TORNADO","tornado"),(r"TRANSBORD|INUNDAC|ENCHENTE","inundacao"),(r"ENXURRADA","enxurrada"),(r"ALAGAMENTO","alagamento"),(r"GRANIZO","granizo"),(r"TEMPEST|TEMPORA","temporal"),(r"CHUVA","chuva"),(r"VENDAVAL|VENTO","vento"),(r"CICLONE","ciclone")]:
         if re.search(padrao,t):return tipo
 
 def avisos_defesa(agora, cadastro):
@@ -174,11 +174,21 @@ def modelos(agora,cadastro):
 def verificar():
     agora=dt.datetime.now(TZ); cadastro=locais()
     fontes={}; oficiais=[]
-    for nome,func in (("INMET",lambda:(avisos_inmet(agora),[])),("Defesa Civil (IDAP)",lambda:avisos_defesa(agora,cadastro))):
+    for nome,func in (("INMET",lambda:avisos_inmet(agora,True)),("Defesa Civil (IDAP)",lambda:avisos_defesa(agora,cadastro))):
         try:
             aa,erros=func(); oficiais.extend(aa)
             fontes[nome]={"status":"parcial" if erros else "ok","avisos":len(aa),"erros":erros}
         except Exception as exc:fontes[nome]={"status":"falha","erro":str(exc)}
+    # Portal estadual em tempo real é independente do CAP e serve de reserva.
+    # Só texto com nível explícito, validade e município identificado vira aviso;
+    # níveis não equivalentes ao CAP ficam no relatório para revisão.
+    try:
+        from plantao_sc.portal_sc import consultar as consultar_portal
+        aa,pend=consultar_portal(agora,cap_sul.cadastro())
+        oficiais.extend([x for a in aa if (x:=converter_cap(a))])
+        fontes["Defesa Civil SC (portal)"]={"status":"parcial" if pend else "ok","avisos":len(aa),"revisao":pend}
+    except Exception as exc:
+        fontes["Defesa Civil SC (portal)"]={"status":"falha","erro":str(exc)}
     # Modelos não impedem um aviso oficial válido de gerar o vídeo.
     rapido=os.getenv("SC_ALERTA_URGENTE")=="true"
     previstos,n,erros=([],0,[]) if rapido else modelos(agora,cadastro)

@@ -57,3 +57,12 @@ def test_legado():
     from plantao_sc.decisao import escolher
     a=parse(cap())[0];a["aviso_id"]=a["id"]
     assert not escolher([a],{"2027-01-01":{"media_id":"1","em":"2027-01-01T09:50:00-03:00"}},NOW,True)[0]
+
+def test_portal_sc():
+    from plantao_sc.portal_sc import analisar
+    url="https://defesacivil.sc.gov.br/temporais/"
+    raw=f"<p>ALERTA LARANJA – 01/01 09:45 – TEMPORAIS para os municípios de {NAME} na próxima hora. Ocorrências ligue 199.</p>".encode()
+    a,m=analisar(raw,url,NOW,cadastro())
+    assert a and a["severidade"]=="Severe" and urgente(a,NOW)
+    assert analisar(raw.replace(b"ALERTA LARANJA",b"OBSERVACAO"),url,NOW,cadastro())[0] is None
+    assert analisar(raw.replace(b"09:45",b"08:00"),url,NOW,cadastro())[0] is None
