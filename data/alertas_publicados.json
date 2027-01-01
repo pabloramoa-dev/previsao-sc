@@ -54,6 +54,69 @@
   "media_id": "18106556909534271",
   "status": "published"
  },
+ "2027-01-01": {
+  "avisos": [
+   {
+    "assinatura": "e9aa6223fe9e54311c23eca9",
+    "id": "206919/2027",
+    "nivel": 3
+   },
+   {
+    "assinatura": "a89e4be2c1175c7f8de82676",
+    "id": "206924/2027",
+    "nivel": 3
+   },
+   {
+    "assinatura": "254267055fadab64c33747de",
+    "id": "206926/2027",
+    "nivel": 3
+   },
+   {
+    "assinatura": "e869631725be976e6e51d8e2",
+    "id": "206934/2027",
+    "nivel": 3
+   },
+   {
+    "assinatura": "920fa9410764d157532c2131",
+    "id": "206909/2027",
+    "nivel": 2
+   },
+   {
+    "assinatura": "7505bfc1e16c9aa8711360b1",
+    "id": "206910/2027",
+    "nivel": 2
+   },
+   {
+    "assinatura": "c3298addeacdf43aa5091c9e",
+    "id": "206913/2027",
+    "nivel": 2
+   },
+   {
+    "assinatura": "e9fc5a40feffbff6595b4e8f",
+    "id": "206916/2027",
+    "nivel": 2
+   },
+   {
+    "assinatura": "0c76b916a7d33ded4c6906e1",
+    "id": "206922/2027",
+    "nivel": 2
+   },
+   {
+    "assinatura": "302869d19d47eb72ca550735",
+    "id": "206928/2027",
+    "nivel": 2
+   },
+   {
+    "assinatura": "f693601f7beb080b71f2e8a0",
+    "id": "urn:oid:2.49.0.0.76.0.2027.29038.1",
+    "nivel": 2
+   }
+  ],
+  "em": "2027-01-01T22:52:24+00:00",
+  "extraordinario": false,
+  "media_id": null,
+  "status": "incerto"
+ },
  "2027-01-01-extra-dd22022dafae3af3": {
   "avisos": [
    {
