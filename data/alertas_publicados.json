@@ -54,6 +54,19 @@
   "media_id": "18106556909534271",
   "status": "published"
  },
+ "2027-01-01-extra-dd22022dafae3af3": {
+  "avisos": [
+   {
+    "assinatura": "5148c8ace05b090c39c8f1be",
+    "id": "206801/2027",
+    "nivel": 2
+   }
+  ],
+  "em": "2027-01-01T13:25:28+00:00",
+  "extraordinario": true,
+  "media_id": "18053902325827665",
+  "status": "published"
+ },
  "477886f66c437423": {
   "em": "2026-12-19T20:10:47+00:00",
   "media_id": "17941741857406903",
