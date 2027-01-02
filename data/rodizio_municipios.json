@@ -1,11 +1,11 @@
 {
- "atualizado_em": "2027-01-01T06:02:18-03:00",
+ "atualizado_em": "2027-01-02T06:01:23-03:00",
  "municipios": {
   "aguas_mornas": {
    "origem": "reel",
    "turno": "manha",
-   "ultima": "2026-12-16",
-   "vezes": 1
+   "ultima": "2027-01-02",
+   "vezes": 2
   },
   "alfredo_wagner": {
    "origem": "reel",
@@ -130,8 +130,8 @@
   "bom_retiro": {
    "origem": "reel",
    "turno": "manha",
-   "ultima": "2026-12-15",
-   "vezes": 1
+   "ultima": "2027-01-02",
+   "vezes": 2
   },
   "botuvera": {
    "origem": "reel",
@@ -232,8 +232,8 @@
   "garuva": {
    "origem": "reel",
    "turno": "manha",
-   "ultima": "2026-12-21",
-   "vezes": 1
+   "ultima": "2027-01-02",
+   "vezes": 2
   },
   "gaspar": {
    "origem": "reel",
@@ -245,6 +245,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-26",
+   "vezes": 1
+  },
+  "grao_para": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2027-01-02",
    "vezes": 1
   },
   "gravatal": {
@@ -287,6 +293,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-20",
+   "vezes": 1
+  },
+  "itapiranga": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2027-01-02",
    "vezes": 1
   },
   "itapoa": {
@@ -425,6 +437,12 @@
    "origem": "reel",
    "turno": "manha",
    "ultima": "2026-12-19",
+   "vezes": 1
+  },
+  "pomerode": {
+   "origem": "reel",
+   "turno": "manha",
+   "ultima": "2027-01-02",
    "vezes": 1
   },
   "ponte_alta": {
