@@ -8,6 +8,7 @@ on:
     branches: ['piloto/relatorio-ritmo']
     paths:
       - 'piloto_ritmo/**'
+      - 'hyperframes/**'
       - '.github/workflows/piloto_ritmo.yml'
 permissions:
   contents: read
@@ -48,7 +49,7 @@ jobs:
       - name: Isolamento e testes do piloto
         run: |
           python scripts/isolation_guard.py
-          python -m pytest -q tests/test_piloto_ritmo.py
+          python -m pytest -q tests/test_piloto_ritmo.py tests/test_cidade_falada.py
       - name: Coletar a previsão atual
         run: python -m scripts.collect_live output/snapshot.json
       - name: Escolher a pauta (fila de rascunho, fora de data/)
