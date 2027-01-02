@@ -1,0 +1,81 @@
+name: Piloto - relatório de ritmo (sem publicação)
+# Renderiza os dois Reels do dia com a previsão real e mede ritmo e som.
+# Não usa nenhum segredo, não fala com a Meta e não grava no repositório:
+# o resultado fica no resumo da execução e no artifact.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['piloto/relatorio-ritmo']
+    paths:
+      - 'piloto_ritmo/**'
+      - '.github/workflows/piloto_ritmo.yml'
+permissions:
+  contents: read
+concurrency:
+  group: piloto-ritmo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {turno: manha, hora: '6'}
+          - {turno: noite, hora: '18'}
+    env:
+      OMP_NUM_THREADS: '2'
+      HYPERFRAMES_NO_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PREVISAO_HORA_ALVO: ${{ matrix.hora }}
+      PREVISAO_ESTILO: vox
+      PREVISAO_MOTOR: hyperframes
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        with: {path: ~/.cache/previsao_kokoro, key: kokoro-v1.0}
+      - name: Dependências
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg espeak-ng libpango1.0-dev libcairo2-dev pkg-config
+          pip install -r requirements/test.txt -r requirements/characters.txt
+      - name: Preparar HyperFrames
+        uses: ./.github/actions/setup-hyperframes
+      - name: Isolamento e testes do piloto
+        run: |
+          python scripts/isolation_guard.py
+          python -m pytest -q tests/test_piloto_ritmo.py
+      - name: Coletar a previsão atual
+        run: python -m scripts.collect_live output/snapshot.json
+      - name: Escolher a pauta (fila de rascunho, fora de data/)
+        id: pauta
+        run: |
+          python -m scripts.editorial_scan output/snapshot.json --out output/fila_piloto.json
+          python -m scripts.escolher_pauta --queue output/fila_piloto.json --out output/pauta.json --turno ${{ matrix.turno }}
+      - name: Render
+        if: steps.pauta.outputs.seguir == 'sim'
+        env:
+          PERSONAGEM: ${{ steps.pauta.outputs.personagem }}
+          FORMATO: ${{ steps.pauta.outputs.formato }}
+          TOPICO: ${{ steps.pauta.outputs.topico }}
+        run: |
+          python hyperframes/gerar_hf.py --snapshot output/snapshot.json \
+            --personagem "$PERSONAGEM" --format "$FORMATO" --topico "$TOPICO" --out output/REEL.mp4
+      - name: Relatório de ritmo e som
+        if: steps.pauta.outputs.seguir == 'sim'
+        run: |
+          python piloto_ritmo/relatorio.py output/REEL.mp4 --pacote hyperframes/build/pacote.json \
+            --out output/ritmo --nome "Reel da ${{ matrix.turno }}"
+          cat output/ritmo/RELATORIO.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: steps.pauta.outputs.seguir == 'sim'
+        with:
+          name: piloto-ritmo-${{ matrix.turno }}
+          path: |
+            output/REEL.mp4
+            output/ritmo/
+          retention-days: 7
