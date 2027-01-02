@@ -706,7 +706,7 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
 .qd-metrics {{ display:flex;justify-content:space-between;gap:10px;font-family:"BarlowCB",sans-serif;font-size:30px;color:#b9ccdd;line-height:30px; }}
 .qd-metrics b {{ color:white;font-weight:700; }}
 /* cidade sendo falada: faixa amarela com texto escuro, legível sem som */
-.qd-linha.qd-falada {{ background-color:{YEL};border-radius:6px;box-shadow:0 0 0 7px {YEL};z-index:2; }}
+.qd-linha.qd-falada {{ background-color:{YEL};border-color:{YEL};box-shadow:-7px 0 0 {YEL}, 7px 0 0 {YEL};z-index:2; }}
 .qd-falada .qd-barra {{ background:{RED}; }}
 .qd-falada .qd-cidade, .qd-falada .qd-cels span, .qd-falada .qd-cels span.qd-colchuva, .qd-falada .qd-metrics, .qd-falada .qd-metrics b, .qd-falada .qd-reg {{ color:{PT}; }}
 .qd-dicas {{ font-family:"BarlowCB",sans-serif;font-size:26px;color:{YEL};margin-top:12px;text-align:center;line-height:1.25; }}
