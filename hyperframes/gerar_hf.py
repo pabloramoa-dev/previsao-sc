@@ -450,7 +450,7 @@ def conferir(mp4, dur):
 
 
 ALVO_LUFS = -14.0          # mesmo volume dos comunicados em dupla
-PICO_LIMITE = 0.794        # -2 dBFS no limitador: sobra folga para o AAC
+PICO_LIMITE = 0.617        # -4,2 dBFS no limitador: sobra folga para o AAC
 
 
 def medir_som(arquivo, filtro=''):
