@@ -439,6 +439,34 @@ def _metricas_util(c, metric):
     return "".join(partes)
 
 
+def _so_letras(s):
+    import unicodedata
+    plano = unicodedata.normalize("NFD", str(s).casefold())
+    return "".join(c for c in plano if c.isalnum())
+
+
+def horarios_das_cidades(cidades, palavras, batidas, fim):
+    """Quando cada cidade do quadro é falada: lista de (início, fim) ou None.
+
+    Casa o nome COMPLETO ("São Joaquim" não acende "São José") e os nomes mais
+    longos primeiro. A cidade fica acesa até a seguinte ser falada."""
+    ditas = [w for w in palavras if w.get("b") in batidas]
+    textos = [_so_letras(w["w"]) for w in ditas]
+    livres = [True] * len(ditas)
+    inicio = [None] * len(cidades)
+    nomes = [[t for t in map(_so_letras, str(c.get("nome") or "").split()) if t] for c in cidades]
+    for k in sorted(range(len(cidades)), key=lambda k: -len("".join(nomes[k]))):
+        n = len(nomes[k])
+        for i in range(len(ditas) - n + 1) if n else ():
+            if textos[i:i + n] == nomes[k] and all(livres[i:i + n]):
+                livres[i:i + n] = [False] * n
+                inicio[k] = ditas[i]["s"]
+                break
+    ordem = sorted(t for t in inicio if t is not None)
+    return [None if t is None else
+            (t, next((x for x in ordem if x > t), max(t + 0.3, fim))) for t in inicio]
+
+
 def cena_quadro(p, cena, bat):
     res = bat[cena["batidas"][0]]
     cidades = res["dados"]["cidades"]
@@ -473,10 +501,16 @@ def cena_quadro(p, cena, bat):
         v = metric(c, "chuva_mm", "", 1)
         return f'<span class="qd-colchuva">{v}<small>{" mm" if v != "—" else ""}</small></span>'
     linhas = []
-    for c in cidades:
+    falas = horarios_das_cidades(cidades, p.get("palavras") or [], set(cena["batidas"]),
+                                 max(bat[i].get("fim", 0) for i in cena["batidas"]))
+    # O número da cidade falada entra junto com a fala. Se o quadro abre o vídeo
+    # ele também é a capa: aí os números ficam à vista desde o começo.
+    espera = "" if p.get("cenas") and p["cenas"][0] is cena else ' data-espera="1"'
+    for c, hora in zip(cidades, falas):
+        fala = f' data-ini="{hora[0]}" data-fim="{hora[1]}"{espera}' if hora else ""
         com_regiao = bool(c.get("regiao")) and c.get("regiao") != c.get("nome")
         linhas.append(f'''
-  <div class="qd-linha">
+  <div class="qd-linha"{fala}>
    <div class="qd-barra"></div>
    <div class="qd-main"><div class="qd-cidade">{icone_local(c)} {esc(c["nome"].upper())}</div>
    <div class="qd-cels"><span class="qd-min">{metric(c, "min", "°")}</span><span class="qd-max">{metric(c, "max", "°")}</span>{chuva_cel(c)}</div></div>
@@ -671,6 +705,10 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
 .qd-colchuva small {{ font-size:0.55em;margin-left:2px; }}
 .qd-metrics {{ display:flex;justify-content:space-between;gap:10px;font-family:"BarlowCB",sans-serif;font-size:30px;color:#b9ccdd;line-height:30px; }}
 .qd-metrics b {{ color:white;font-weight:700; }}
+/* cidade sendo falada: faixa amarela com texto escuro, legível sem som */
+.qd-linha.qd-falada {{ background-color:{YEL};border-color:{YEL};box-shadow:-7px 0 0 {YEL}, 7px 0 0 {YEL};z-index:2; }}
+.qd-falada .qd-barra {{ background:{RED}; }}
+.qd-falada .qd-cidade, .qd-falada .qd-cels span, .qd-falada .qd-cels span.qd-colchuva, .qd-falada .qd-metrics, .qd-falada .qd-metrics b, .qd-falada .qd-reg {{ color:{PT}; }}
 .qd-dicas {{ font-family:"BarlowCB",sans-serif;font-size:26px;color:{YEL};margin-top:12px;text-align:center;line-height:1.25; }}
 .qd-reg {{ color:{YEL};letter-spacing:1px; }}
 .qd-topo.qd-compacto {{ top: 212px; }}
@@ -845,18 +883,28 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
         tl.set(f, {{ textContent: alvoF }}, t0 + 7 * 0.045);
         tl.fromTo(f, {{ scaleY: 0.2 }}, {{ scaleY: 1, duration: 0.32, ease: "bounce.out" }}, t0);
       }});
-      var linhas = qa(id, ".qd-linha");
-      var norm = function (s) {{ return s.toUpperCase().replace(/[^A-ZÁÉÍÓÚÂÊÔÃÕÇ]/g, ""); }};
-      qa(id, ".qd-cidade").forEach(function (e, k) {{
-        var nome = norm(e.textContent.split(" ")[0]);
-        for (var i = 0; i < D.palavras.length; i++) {{
-          var w = D.palavras[i];
-          if (w[0] >= c.ini && w[0] < c.fim && norm(w[2]) === nome) {{
-            tl.fromTo(linhas[k].querySelector(".qd-barra"), {{ scaleY: 0.1 }}, {{ scaleY: 1, duration: 0.25, ease: "back.out(3)" }}, w[0]);
-            tl.fromTo(linhas[k], {{ backgroundColor: "rgba(255,209,102,0.30)" }}, {{ backgroundColor: "rgba(255,209,102,0)", duration: 1.0, ease: "power1.out", immediateRender: false }}, w[0]);
-            break;
-          }}
+      // Cidade falada: acende a linha, e o número entra na hora da fala.
+      // Os horários vêm prontos do Python (horarios_das_cidades).
+      qa(id, ".qd-linha[data-ini]").forEach(function (ln) {{
+        var t0 = parseFloat(ln.getAttribute("data-ini")), t1 = parseFloat(ln.getAttribute("data-fim"));
+        var max = ln.querySelector(".qd-max"), alvoM = max.textContent;
+        tl.set(ln, {{ attr: {{ "class": "qd-linha qd-falada" }} }}, t0);
+        tl.set(ln, {{ attr: {{ "class": "qd-linha" }} }}, t1);
+        tl.fromTo(ln, {{ scale: 1 }}, {{ scale: 1.03, duration: 0.18, ease: "back.out(3)", immediateRender: false }}, t0);
+        tl.to(ln, {{ scale: 1, duration: 0.12 }}, Math.max(t0 + 0.18, t1 - 0.12));
+        if (ln.getAttribute("data-espera")) {{
+          [".qd-cels", ".qd-metrics"].forEach(function (s) {{
+            tl.set(ln.querySelector(s), {{ opacity: 0 }}, 0);
+            tl.fromTo(ln.querySelector(s), {{ opacity: 0, x: 50 }}, {{ opacity: 1, x: 0, duration: 0.25, ease: "power3.out", immediateRender: false }}, t0);
+          }});
         }}
+        // Máxima rola até o valor certo, sempre com a mesma largura na coluna.
+        var valor = parseInt(alvoM, 10);
+        if (!isNaN(valor)) {{
+          for (var j = 6; j > 0; j--) tl.set(max, {{ textContent: (valor - j) + "°" }}, t0 + (6 - j) * 0.06);
+          tl.set(max, {{ textContent: alvoM }}, t0 + 0.36);
+        }}
+        tl.fromTo(max, {{ scale: 1 }}, {{ scale: 1.35, duration: 0.16, repeat: 1, yoyo: true, ease: "power2.out", immediateRender: false }}, t0 + 0.36);
       }});
     }}
     // 5) ALERTA — triângulo pulsando, título batendo, carimbo ATENÇÃO
@@ -968,6 +1016,8 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
             var w = D.palavras[i];
             if (w[0] >= c.ini && w[0] < c.fim && normQ(w[2]) === nome) {{ t = w[0]; break; }}
           }}
+          // Nome completo casado no Python vale mais que a primeira palavra.
+          t = qa(c.id, ".qd-linha[data-ini]").length ? (ln.hasAttribute("data-ini") ? parseFloat(ln.getAttribute("data-ini")) : null) : t;
           var x = painel.offsetLeft + ln.offsetLeft + 22 + Math.min(cid ? cid.offsetWidth : 300, 360) / 2;
           var y = painel.offsetTop + ln.offsetTop + ln.offsetHeight / 2;
           alvos.push({{ k: k, t: t, x: x, y: y }});
