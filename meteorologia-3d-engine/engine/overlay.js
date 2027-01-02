@@ -428,6 +428,21 @@ export function bannerAlerta(ctx, m, t0, t1, t, y = 300) {
   ctx.restore();
 }
 
+/** texto da placa: diminui até 34 px; se ainda não couber, quebra em duas linhas (nunca passa da borda) */
+function encaixar(ctx, texto, larg) {
+  const medir = (s, f) => { ctx.font = `700 ${f}px Poppins`; return ctx.measureText(s).width; };
+  for (let f = 46; f >= 34; f -= 2) if (medir(texto, f) <= larg) return { f, partes: [texto] };
+  const p = texto.split(' ');
+  for (let f = 40; f >= 20; f -= 2) {
+    let i = p.length;
+    while (i > 1 && medir(p.slice(0, i).join(' '), f) > larg) i--;
+    if (i === p.length) return { f, partes: [texto] };
+    const resto = p.slice(i).join(' ');
+    if (medir(p.slice(0, i).join(' '), f) <= larg && medir(resto, f) <= larg) return { f, partes: [p.slice(0, i).join(' '), resto] };
+  }
+  return { f: 20, partes: [texto] };
+}
+
 /** placa com os dados do aviso (cenas "cartaz" e "alerta") */
 export function placaAviso(ctx, d, grau, t0, t1, t, y = 330) {
   const a = clamp((t - t0) / .3) * (1 - clamp((t - t1) / .3));
@@ -436,9 +451,12 @@ export function placaAviso(ctx, d, grau, t0, t1, t, y = 330) {
   // na placa "alerta" o detalhe é a linha das cidades; no "cartaz" é o risco
   const linhas = (d._cena === 'alerta'
     ? [['QUANDO', d.quando], ['ONDE', d.onde || d.detalhe]]
-    : [['QUANDO', d.quando], ['ONDE', d.onde], ['RISCO', d.detalhe]]).filter(l => l[1]);
-  const x = 60, w = W - 120, h = 120 + linhas.length * 112;
-  ctx.save(); ctx.globalAlpha = clamp(a * 1.3);
+    : [['QUANDO', d.quando], ['ONDE', d.onde], ['RISCO', String(d.detalhe || '').replace(/^risco:\s*/i, '')]]).filter(l => l[1]);
+  const x = 60, w = W - 120;
+  ctx.save();
+  let desce = 0;
+  const caixas = linhas.map(([, v]) => { const c = encaixar(ctx, String(v), w - 80); c.y = desce; desce += 112 + (c.partes.length - 1) * (c.f + 8); return c; });
+  const h = 120 + desce; ctx.globalAlpha = clamp(a * 1.3);
   ctx.translate(W / 2, y + h / 2); ctx.scale(e, e); ctx.translate(-W / 2, -(y + h / 2));
   ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
   pilula(ctx, x, y, w, h, 40); ctx.fillStyle = 'rgba(18,46,67,.95)'; ctx.fill();
@@ -448,12 +466,13 @@ export function placaAviso(ctx, d, grau, t0, t1, t, y = 330) {
   ctx.fillStyle = grau === 'vermelho' ? BRANCO : INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   let fs = 50; ctx.font = `900 ${fs}px Poppins`; while (ctx.measureText(titulo).width > w - 80 && fs > 30) { fs -= 2; ctx.font = `900 ${fs}px Poppins`; }
   ctx.fillText(titulo, x + 40, y + 50);
-  linhas.forEach(([k, v], i) => {
-    const yy = y + 160 + i * 112, kk = easeOut(clamp((t - t0 - .3 - i * .15) / .35));
+  linhas.forEach(([k], i) => {
+    const yy = y + 160 + caixas[i].y, kk = easeOut(clamp((t - t0 - .3 - i * .15) / .35));
     ctx.save(); ctx.globalAlpha *= kk; ctx.translate((1 - kk) * 40, 0);
     ctx.font = '800 34px Barlow'; ctx.fillStyle = grau === 'vermelho' ? '#FF7A6B' : cor; ctx.fillText(k, x + 40, yy - 24);
-    let f2 = 46; ctx.font = `700 ${f2}px Poppins`; while (ctx.measureText(v).width > w - 80 && f2 > 28) { f2 -= 2; ctx.font = `700 ${f2}px Poppins`; }
-    ctx.fillStyle = BRANCO; ctx.fillText(v, x + 40, yy + 22);
+    const { f, partes } = caixas[i];
+    ctx.font = `700 ${f}px Poppins`; ctx.fillStyle = BRANCO;
+    partes.forEach((s, j) => ctx.fillText(s, x + 40, yy + 22 + j * (f + 8)));
     ctx.restore();
   });
   ctx.restore();
@@ -538,7 +557,7 @@ export function marcaSimulacao(ctx) {
 export function orientacao(ctx, texto, t0, t1, t, y = 300, rot = 'O QUE FAZER') {
   const a = clamp((t - t0) / .3) * (1 - clamp((t - t1) / .25)); if (a <= 0) return;
   const e = backOut(clamp((t - t0) / .45)), n = texto.toLowerCase();
-  const tipo = /alagad|água|rio/.test(n) ? 'agua' : /encosta|rachadura/.test(n) ? 'encosta' : /abrigo|coberto|casa/.test(n) ? 'casa' : /árvore|placa|fio/.test(n) ? 'arvore' : 'aviso';
+  const tipo = tipoOrientacao(n);
   const x = 60, w = W - 120, tx = x + 270, tw = w - 310;
   let fs = 60, ls;
   const quebra = () => { ctx.font = `900 ${fs}px Poppins`; ls = ['']; for (const p of texto.replace(/[.!]$/, '').split(' ')) { const c = (ls[ls.length - 1] + ' ' + p).trim(); if (ctx.measureText(c).width > tw && ls[ls.length - 1]) ls.push(p); else ls[ls.length - 1] = c; } };
@@ -554,7 +573,11 @@ export function orientacao(ctx, texto, t0, t1, t, y = 300, rot = 'O QUE FAZER') 
   const y0 = y + h / 2 + 18 - (ls.length - 1) * fs * .56; ls.forEach((l, i) => ctx.fillText(l, tx, y0 + i * fs * 1.12));
   ctx.restore();
 }
-function pictograma(ctx, x, y, tipo) {
+export function tipoOrientacao(s) {
+  const n = s.toLowerCase();
+  return /alagad|água|rio/.test(n) ? 'agua' : /encosta|rachadura/.test(n) ? 'encosta' : /abrigo|coberto|casa/.test(n) ? 'casa' : /árvore|placa|fio/.test(n) ? 'arvore' : 'aviso';
+}
+export function pictograma(ctx, x, y, tipo) {
   ctx.save(); ctx.translate(x, y); ctx.lineCap = ctx.lineJoin = 'round';
   const proib = tipo === 'agua' || tipo === 'arvore';
   ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.fillStyle = proib ? '#ffffff' : '#FFD166'; ctx.fill(); ctx.lineWidth = 16; ctx.strokeStyle = proib ? '#D92B2B' : INK; ctx.stroke();
